@@ -15,4 +15,15 @@ export default tseslint.config(
       "@typescript-eslint/no-require-imports": "off",
     },
   },
+  {
+    files: ["tools/adr-fitness/**/*.{ts,tsx,js,mjs,cjs}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{
+          group: ["@sw3d/*", "@sw3d"],
+          message: "adr-fitness must stay portable; do not import @sw3d packages.",
+        }],
+      }],
+    },
+  },
 );
