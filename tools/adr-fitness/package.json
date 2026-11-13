@@ -1,0 +1,18 @@
+{
+  "name": "adr-fitness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "adr-fitness": "dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
+    }
+  },
+  "peerDependencies": {
+    "typescript": ">=5.0.0"
+  }
+}
