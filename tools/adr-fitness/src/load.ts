@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AdrFile, MetaFailure, ProjectConfig, Sidecar } from "./types.js";
 import { parseSidecar } from "./sidecar.js";
-import { comparePath } from "./paths.js";
+import { comparePath, relativePosix } from "./paths.js";
 
 export interface LoadResult {
   readonly adrs: readonly AdrFile[];
@@ -14,8 +14,10 @@ export interface LoadResult {
 
 const SIDECAR_SUFFIX = ".fitness.yaml";
 
-function sidecarPathForMd(mdPath: string): string {
-  return mdPath.slice(0, -".md".length) + SIDECAR_SUFFIX;
+function adrNumberFromSidecarName(name: string, pattern: RegExp): string | undefined {
+  const mdName = name.slice(0, -SIDECAR_SUFFIX.length) + ".md";
+  if (!pattern.test(mdName)) return undefined;
+  return pattern.exec(mdName)?.[1];
 }
 
 function sortAdrs(adrs: readonly AdrFile[]): readonly AdrFile[] {
@@ -63,7 +65,7 @@ export function loadProject(cfg: ProjectConfig): LoadResult {
 
   const adrs: AdrFile[] = [];
   const sidecars: Sidecar[] = [];
-  const entrySet = new Set(entries);
+  const loadErrors: MetaFailure[] = [];
 
   for (const name of entries) {
     if (!cfg.adrPattern.test(name)) continue;
@@ -82,11 +84,12 @@ export function loadProject(cfg: ProjectConfig): LoadResult {
 
     const number = cfg.adrPattern.exec(name)?.[1] ?? "";
     adrs.push({ number, path: adrPath, text });
+  }
 
-    const scName = name.slice(0, -".md".length) + SIDECAR_SUFFIX;
-    if (!entrySet.has(scName)) continue;
+  for (const name of entries) {
+    if (!name.endsWith(SIDECAR_SUFFIX)) continue;
 
-    const scPath = sidecarPathForMd(adrPath);
+    const scPath = join(cfg.adrDir, name);
     let scText: string;
     try {
       scText = readFileSync(scPath, "utf8");
@@ -98,13 +101,36 @@ export function loadProject(cfg: ProjectConfig): LoadResult {
       };
     }
 
-    sidecars.push(parseSidecar(scPath, scText));
+    const expected = adrNumberFromSidecarName(name, cfg.adrPattern);
+    const sidecarRel = relativePosix(cfg.root, scPath);
+
+    try {
+      const parsed = parseSidecar(scPath, scText);
+      if (expected !== undefined && parsed.adr !== expected) {
+        loadErrors.push({
+          rule: 2,
+          adr: expected,
+          message: `${sidecarRel}: adr: is "${parsed.adr}" but the ADR file's number is "${expected}"`,
+          file: sidecarRel,
+        });
+        continue;
+      }
+      sidecars.push(parsed);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      loadErrors.push({
+        rule: 2,
+        adr: expected,
+        message: `${sidecarRel}: ${msg}`,
+        file: sidecarRel,
+      });
+    }
   }
 
   return {
     adrs: sortAdrs(adrs),
     sidecars: sortSidecars(sidecars),
     presentSidecarPaths,
-    loadErrors: [],
+    loadErrors,
   };
 }
