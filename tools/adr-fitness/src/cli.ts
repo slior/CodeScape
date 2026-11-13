@@ -1,4 +1,5 @@
 import { runCheck } from "./check-cmd.js";
+import { runRehash } from "./rehash.js";
 
 export async function main(argv: readonly string[]): Promise<number> {
   const [command] = argv;
@@ -9,6 +10,12 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (command === "check") {
     const root = argv[1] ?? process.cwd();
     const { code, text } = await runCheck(root);
+    process.stdout.write(text);
+    return code;
+  }
+  if (command === "rehash") {
+    const root = argv[1] ?? process.cwd();
+    const { code, text } = runRehash(root);
     process.stdout.write(text);
     return code;
   }
