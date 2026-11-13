@@ -118,12 +118,16 @@ export function loadProject(cfg: ProjectConfig): LoadResult {
       sidecars.push(parsed);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      loadErrors.push({
+      const failure: MetaFailure = {
         rule: 2,
-        adr: expected,
         message: `${sidecarRel}: ${msg}`,
         file: sidecarRel,
-      });
+      };
+      if (expected !== undefined) {
+        loadErrors.push({ ...failure, adr: expected });
+      } else {
+        loadErrors.push(failure);
+      }
     }
   }
 
