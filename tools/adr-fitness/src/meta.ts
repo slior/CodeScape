@@ -40,6 +40,61 @@ function pairedAdrForSidecar(
   return loaded.adrs.find((adr) => adr.path === mdPath);
 }
 
+function sortedAdrNumbers(numbers: readonly string[]): string[] {
+  return [...numbers].sort((a, b) => compareAdr(a, b));
+}
+
+function supersessionCycles(adj: ReadonlyMap<string, ReadonlySet<string>>): string[][] {
+  const nodes = new Set<string>();
+  for (const [from, outs] of adj) {
+    nodes.add(from);
+    for (const to of outs) nodes.add(to);
+  }
+
+  const index = new Map<string, number>();
+  const lowlink = new Map<string, number>();
+  const onStack = new Set<string>();
+  const stack: string[] = [];
+  let idx = 0;
+  const cyclic: string[][] = [];
+
+  function strongConnect(v: string): void {
+    index.set(v, idx);
+    lowlink.set(v, idx);
+    idx += 1;
+    stack.push(v);
+    onStack.add(v);
+
+    for (const w of adj.get(v) ?? []) {
+      if (!index.has(w)) {
+        strongConnect(w);
+        lowlink.set(v, Math.min(lowlink.get(v)!, lowlink.get(w)!));
+      } else if (onStack.has(w)) {
+        lowlink.set(v, Math.min(lowlink.get(v)!, index.get(w)!));
+      }
+    }
+
+    if (lowlink.get(v) !== index.get(v)) return;
+
+    const scc: string[] = [];
+    let w: string;
+    do {
+      w = stack.pop()!;
+      onStack.delete(w);
+      scc.push(w);
+    } while (w !== v);
+
+    const hasCycle =
+      scc.length > 1 || (adj.get(v)?.has(v) ?? false);
+    if (hasCycle) cyclic.push(scc);
+  }
+
+  for (const v of sortedAdrNumbers([...nodes])) {
+    if (!index.has(v)) strongConnect(v);
+  }
+  return cyclic;
+}
+
 export function runMetaChecks(
   cfg: ProjectConfig,
   loaded: LoadResult,
@@ -127,6 +182,42 @@ export function runMetaChecks(
       adr: sidecar.adr,
       message: `${sidecarRel}: decisionHash is stale; run adr-fitness rehash`,
       file: sidecarRel,
+    });
+  }
+
+  const adrNumbers = new Set(loaded.adrs.map((adr) => adr.number));
+  const supersessionAdj = new Map<string, Set<string>>();
+  const addSupersessionEdge = (from: string, to: string): void => {
+    let outs = supersessionAdj.get(from);
+    if (outs === undefined) {
+      outs = new Set();
+      supersessionAdj.set(from, outs);
+    }
+    outs.add(to);
+  };
+
+  for (const { sidecar, adr } of pairedSidecars) {
+    for (const claim of sidecar.claims) {
+      if (claim.status !== "superseded") continue;
+      const by = claim.supersededBy;
+      if (by === undefined) continue;
+      if (!adrNumbers.has(by)) {
+        failures.push({
+          rule: 8,
+          adr: adr.number,
+          message: `claim ${claim.id}: supersededBy "${by}" names no ADR`,
+        });
+        continue;
+      }
+      addSupersessionEdge(adr.number, by);
+    }
+  }
+
+  for (const scc of supersessionCycles(supersessionAdj)) {
+    const listed = sortedAdrNumbers(scc).join(", ");
+    failures.push({
+      rule: 8,
+      message: `supersededBy forms a cycle through ADRs ${listed}`,
     });
   }
 

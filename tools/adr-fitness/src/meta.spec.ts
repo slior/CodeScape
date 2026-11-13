@@ -26,6 +26,10 @@ function noneClaim(id: string): string {
   return `  - id: "${id}"\n    statement: S.\n    kind: structure\n    status: none\n    reason: Later.\n`;
 }
 
+function sup(id: string, by: string): string {
+  return `  - id: "${id}"\n    statement: S.\n    kind: structure\n    status: superseded\n    supersededBy: "${by}"\n`;
+}
+
 function project(files: Record<string, string>): MetaFailure[] {
   const root = mkdtempSync(join(tmpdir(), "adr-fitness-"));
   mkdirSync(join(root, "docs/adrs"), { recursive: true });
@@ -133,5 +137,53 @@ describe("runMetaChecks", () => {
         message: "docs/adrs/001-example.fitness.yaml: decisionHash is stale; run adr-fitness rehash",
       }),
     ]);
+  });
+
+  it("rule 8: supersededBy names no ADR", () => {
+    expect(project({
+      "001-example.md": MD,
+      "001-example.fitness.yaml": yaml("001", sup("001.1", "009")),
+    })).toEqual([
+      expect.objectContaining({
+        rule: 8,
+        adr: "001",
+        message: 'claim 001.1: supersededBy "009" names no ADR',
+      }),
+    ]);
+  });
+
+  it("rule 8: self-reference", () => {
+    expect(project({
+      "001-example.md": MD,
+      "001-example.fitness.yaml": yaml("001", sup("001.1", "001")),
+    })).toEqual([
+      expect.objectContaining({ rule: 8, message: "supersededBy forms a cycle through ADRs 001" }),
+    ]);
+  });
+
+  it("rule 8: two ADRs supersede each other", () => {
+    expect(project({
+      "001-example.md": MD,
+      "002-example.md": MD,
+      "001-example.fitness.yaml": yaml("001", sup("001.1", "002")),
+      "002-example.fitness.yaml": yaml("002", sup("002.1", "001")),
+    })).toEqual([
+      expect.objectContaining({ rule: 8, message: "supersededBy forms a cycle through ADRs 001, 002" }),
+    ]);
+  });
+
+  it("rule 8: three-ADR cycle fixture", () => {
+    expect(failures("superseded-cycle")).toEqual([
+      expect.objectContaining({ rule: 8, message: "supersededBy forms a cycle through ADRs 001, 002, 003" }),
+    ]);
+  });
+
+  it("rule 8: valid chain 001 to 002", () => {
+    expect(project({
+      "001-example.md": MD,
+      "002-example.md": MD,
+      "001-example.fitness.yaml": yaml("001", sup("001.1", "002")),
+      "002-example.fitness.yaml": yaml("002", noneClaim("002.1")),
+    })).toEqual([]);
   });
 });
