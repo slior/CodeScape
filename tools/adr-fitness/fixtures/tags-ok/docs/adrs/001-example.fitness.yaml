@@ -1,0 +1,8 @@
+adr: "001"
+decisionHash: "sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f"
+claims:
+  - id: "001.1"
+    statement: "The engine is portable."
+    kind: structure
+    status: automated
+    spec: true

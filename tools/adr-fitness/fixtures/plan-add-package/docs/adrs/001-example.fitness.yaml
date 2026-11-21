@@ -1,0 +1,9 @@
+adr: "001"
+decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
+checksHash: sha256:5d4b5ffc1d42f969fc474a0b47c6b20e5bcf1c5a5697824eb2222469943381d0
+claims:
+  - id: "001.1"
+    statement: No package is named extra.
+    kind: structure
+    status: automated
+    check: noExtra

@@ -1,0 +1,9 @@
+adr: "001"
+decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
+checksHash: sha256:b38e879984ce9783a330329310313a03aa2143471b5de9a163ba35f8899a53e7
+claims:
+  - id: "001.1"
+    statement: left-pad is not a dependency of app.
+    kind: structure
+    status: automated
+    check: leftPadDep

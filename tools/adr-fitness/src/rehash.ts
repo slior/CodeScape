@@ -1,16 +1,16 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { stringify } from "yaml";
+import { resolveCheckClosure } from "./check-resolve.js";
+import { computeChecksHash } from "./checks-hash.js";
 import { loadConfig } from "./config.js";
 import { decisionHash, extractDecisionSection } from "./decision.js";
-import type { LoadResult } from "./load.js";
-import { loadProject } from "./load.js";
+import { ADR_MARKDOWN_SUFFIX, SIDECAR_SUFFIX, loadProject, type LoadResult } from "./load.js";
 import { relativePosix } from "./paths.js";
 import type { Claim, Sidecar } from "./types.js";
 
-const SIDECAR_SUFFIX = ".fitness.yaml";
-
 function mdPathForSidecar(sidecarPath: string): string {
-  return sidecarPath.slice(0, -SIDECAR_SUFFIX.length) + ".md";
+  return sidecarPath.slice(0, -SIDECAR_SUFFIX.length) + ADR_MARKDOWN_SUFFIX;
 }
 
 function pairedAdrForSidecar(
@@ -35,21 +35,52 @@ function claimDocument(claim: Claim): Record<string, unknown> {
   return doc;
 }
 
-function sidecarDocument(sidecar: Sidecar, hash: string): Record<string, unknown> {
+function sidecarDocument(
+  sidecar: Sidecar,
+  hash: string,
+  checksHash: string | undefined,
+): Record<string, unknown> {
   const doc: Record<string, unknown> = {
     adr: sidecar.adr,
     decisionHash: hash,
   };
-  if (sidecar.checksHash !== undefined) {
-    doc.checksHash = sidecar.checksHash;
+  if (checksHash !== undefined) {
+    doc.checksHash = checksHash;
   }
   doc.claims = sidecar.claims.map(claimDocument);
   return doc;
 }
 
-function writeSidecar(path: string, sidecar: Sidecar, hash: string): void {
-  const body = stringify(sidecarDocument(sidecar, hash));
+function writeSidecar(
+  path: string,
+  sidecar: Sidecar,
+  hash: string,
+  checksHash: string | undefined,
+): void {
+  const body = stringify(sidecarDocument(sidecar, hash, checksHash));
   writeFileSync(path, body.endsWith("\n") ? body : `${body}\n`, "utf8");
+}
+
+function shippedApiContractBytes(): Uint8Array {
+  return new Uint8Array(readFileSync(new URL("./api-contract.json", import.meta.url)));
+}
+
+function checkFileFor(checksDir: string, adrNumber: string): string {
+  return join(checksDir, `${adrNumber}.ts`);
+}
+
+function resolveChecksHash(
+  checksDir: string,
+  adrNumber: string,
+  contract: Uint8Array,
+):
+  | { readonly ok: true; readonly checksHash: string | undefined }
+  | { readonly ok: false; readonly message: string } {
+  const checkFile = checkFileFor(checksDir, adrNumber);
+  if (!existsSync(checkFile)) return { ok: true, checksHash: undefined };
+  const closure = resolveCheckClosure(checksDir, checkFile);
+  if (!closure.ok) return { ok: false, message: closure.message };
+  return { ok: true, checksHash: computeChecksHash(contract, checksDir, closure.files) };
 }
 
 export function runRehash(root: string): { code: number; text: string } {
@@ -63,6 +94,8 @@ export function runRehash(root: string): { code: number; text: string } {
   if (loaded.readError !== undefined) {
     return { code: 2, text: loaded.readError + "\n" };
   }
+
+  const contract = shippedApiContractBytes();
 
   for (const sidecar of loaded.sidecars) {
     const adr = pairedAdrForSidecar(sidecar, loaded);
@@ -78,7 +111,12 @@ export function runRehash(root: string): { code: number; text: string } {
     }
 
     const hash = decisionHash(adr.text, cfg.decisionHeading);
-    writeSidecar(sidecar.path, sidecar, hash);
+    const resolved = resolveChecksHash(cfg.checksDir, sidecar.adr, contract);
+    if (!resolved.ok) {
+      writeSidecar(sidecar.path, sidecar, hash, sidecar.checksHash);
+      return { code: 1, text: `${resolved.message}\n` };
+    }
+    writeSidecar(sidecar.path, sidecar, hash, resolved.checksHash);
   }
 
   return { code: 0, text: "" };

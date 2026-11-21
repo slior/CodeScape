@@ -1,0 +1,10 @@
+{
+  "name": "api-contract-ref",
+  "nested": { "key": 7 },
+  "items": ["zero", "one"],
+  "slash/key": { "tilde~key": 3 },
+  "nullable": null,
+  "dependencies": {
+    "typescript": ">=5.0.0"
+  }
+}

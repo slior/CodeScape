@@ -1,0 +1,9 @@
+adr: "001"
+decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
+checksHash: sha256:c0bec0f3901f25884d1af4d0d22e4f9f92e66a1f0cd52c1b5c5ccb1e97d4dcca
+claims:
+  - id: "001.1"
+    statement: src/a.ts statements are not exactly [expression].
+    kind: structure
+    status: automated
+    check: expressionOnly

@@ -93,7 +93,7 @@ npx nx lint <project>
 
 `build` depends on `^build`, so Nx builds dependencies first. `npx nx build analyze` also builds the viewer, because `snapshot` copies `packages/viewer/dist`.
 
-Library packages and `analyze` compile with `tsc -p tsconfig.json`. The viewer builds with `vite build`. `typecheck` is `tsc --noEmit -p tsconfig.spec.json`. `lint` is `eslint .` in that package.
+Library packages and `analyze` compile with `tsc -p tsconfig.lib.json`. The viewer builds with `vite build`. `typecheck` is `tsc --noEmit -p tsconfig.spec.json`. `lint` is `eslint .` in that package. Each of those packages has a `tsconfig.json` that only references `tsconfig.lib.json` and `tsconfig.spec.json`, so the editor assigns `*.spec.ts` to the config that loads Jest types.
 
 `model`, `parser-typescript`, `compose`, `layout`, and `analyze` test with Jest. Extra Jest arguments follow `--`:
 

@@ -1,0 +1,6 @@
+{
+  "name": "lib",
+  "dependencies": {
+    "picomatch": "4.0.0"
+  }
+}

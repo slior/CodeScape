@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "paths": {
+      "@nested/*": ["src/*"],
+      "@app/*": ["src/override/*"]
+    }
+  }
+}

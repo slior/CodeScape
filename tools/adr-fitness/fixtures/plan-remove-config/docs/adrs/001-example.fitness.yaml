@@ -1,0 +1,9 @@
+adr: "001"
+decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
+checksHash: sha256:fe3df35dda9cde327e22fdbaed6c79c38e2d56514a2281dbc9b24f65bc5faefd
+claims:
+  - id: "001.1"
+    statement: compilerOptions.strict is present.
+    kind: structure
+    status: automated
+    check: strictPresent

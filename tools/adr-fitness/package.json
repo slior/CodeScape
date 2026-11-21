@@ -10,7 +10,8 @@
     ".": {
       "types": "./dist/api.d.ts",
       "import": "./dist/api.js"
-    }
+    },
+    "./api-contract.json": "./dist/api-contract.json"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"

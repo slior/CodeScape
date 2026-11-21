@@ -1,0 +1,9 @@
+adr: "001"
+decisionHash: "sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f"
+checksHash: "sha256:b4234495368ff5c7ce354f7cfdc3c83ac27b01cadfe5f5bde91ad0d70d859736"
+claims:
+  - id: "001.1"
+    statement: "No module under src/** exports secret."
+    kind: structure
+    status: automated
+    check: noSecret

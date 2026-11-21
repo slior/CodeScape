@@ -1,0 +1,1162 @@
+{
+  "callsIn": {
+    "arrayCallees": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 9
+        },
+        "callee": "JSON.stringify",
+        "module": "src/index.ts"
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 14
+        },
+        "callee": "require",
+        "module": "src/index.ts"
+      }
+    ],
+    "stringCallee": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 9
+        },
+        "callee": "JSON.stringify",
+        "module": "src/index.ts"
+      }
+    ]
+  },
+  "configValue": {
+    "allowEmptyFalse": "api-contract-ref",
+    "arrayIndex": "one",
+    "nestedKey": 7,
+    "nullable": null,
+    "present": "api-contract-ref",
+    "tildeEscape": 3
+  },
+  "configs": {
+    "allowEmpty": [],
+    "allowEmptyFalse": [
+      {
+        "at": {
+          "file": "package.json",
+          "line": 1
+        },
+        "path": "package.json",
+        "raw": {
+          "dependencies": {
+            "typescript": ">=5.0.0"
+          },
+          "items": [
+            "zero",
+            "one"
+          ],
+          "name": "api-contract-ref",
+          "nested": {
+            "key": 7
+          },
+          "nullable": null,
+          "slash/key": {
+            "tilde~key": 3
+          }
+        }
+      },
+      {
+        "at": {
+          "file": "packages/lib/package.json",
+          "line": 1
+        },
+        "path": "packages/lib/package.json",
+        "raw": {
+          "dependencies": {
+            "picomatch": "4.0.0"
+          },
+          "name": "lib"
+        }
+      },
+      {
+        "at": {
+          "file": "tsconfig.json",
+          "line": 1
+        },
+        "compilerOptions": {
+          "baseUrl": "fixtures/api-contract-ref",
+          "exactOptionalPropertyTypes": true,
+          "module": 199,
+          "moduleDetection": 3,
+          "moduleResolution": 99,
+          "noEmit": true,
+          "paths": {
+            "adr-fitness": [
+              "../../src/adr-fitness.d.ts"
+            ]
+          },
+          "strict": true,
+          "target": 9
+        },
+        "path": "tsconfig.json",
+        "raw": {
+          "compilerOptions": {
+            "exactOptionalPropertyTypes": true,
+            "module": "NodeNext",
+            "moduleDetection": "force",
+            "moduleResolution": "NodeNext",
+            "noEmit": true,
+            "paths": {
+              "adr-fitness": [
+                "../../src/adr-fitness.d.ts"
+              ]
+            },
+            "strict": true,
+            "target": "ES2022"
+          },
+          "files": [
+            "check.ts"
+          ]
+        }
+      },
+      {
+        "at": {
+          "file": "tsconfig.no-model-module.json",
+          "line": 1
+        },
+        "compilerOptions": {
+          "baseUrl": "fixtures/api-contract-ref",
+          "exactOptionalPropertyTypes": true,
+          "module": 199,
+          "moduleDetection": 3,
+          "moduleResolution": 99,
+          "noEmit": true,
+          "paths": {
+            "adr-fitness": [
+              "../../src/adr-fitness.d.ts"
+            ]
+          },
+          "strict": true,
+          "target": 9
+        },
+        "path": "tsconfig.no-model-module.json",
+        "raw": {
+          "compilerOptions": {
+            "baseUrl": ".",
+            "exactOptionalPropertyTypes": true,
+            "module": "NodeNext",
+            "moduleDetection": "force",
+            "moduleResolution": "NodeNext",
+            "noEmit": true,
+            "paths": {
+              "adr-fitness": [
+                "../../src/adr-fitness.d.ts"
+              ]
+            },
+            "strict": true,
+            "target": "ES2022"
+          },
+          "files": [
+            "no-model-module.ts"
+          ]
+        }
+      }
+    ],
+    "globArray": [
+      {
+        "at": {
+          "file": "package.json",
+          "line": 1
+        },
+        "path": "package.json",
+        "raw": {
+          "dependencies": {
+            "typescript": ">=5.0.0"
+          },
+          "items": [
+            "zero",
+            "one"
+          ],
+          "name": "api-contract-ref",
+          "nested": {
+            "key": 7
+          },
+          "nullable": null,
+          "slash/key": {
+            "tilde~key": 3
+          }
+        }
+      },
+      {
+        "at": {
+          "file": "tsconfig.json",
+          "line": 1
+        },
+        "compilerOptions": {
+          "baseUrl": "fixtures/api-contract-ref",
+          "exactOptionalPropertyTypes": true,
+          "module": 199,
+          "moduleDetection": 3,
+          "moduleResolution": 99,
+          "noEmit": true,
+          "paths": {
+            "adr-fitness": [
+              "../../src/adr-fitness.d.ts"
+            ]
+          },
+          "strict": true,
+          "target": 9
+        },
+        "path": "tsconfig.json",
+        "raw": {
+          "compilerOptions": {
+            "exactOptionalPropertyTypes": true,
+            "module": "NodeNext",
+            "moduleDetection": "force",
+            "moduleResolution": "NodeNext",
+            "noEmit": true,
+            "paths": {
+              "adr-fitness": [
+                "../../src/adr-fitness.d.ts"
+              ]
+            },
+            "strict": true,
+            "target": "ES2022"
+          },
+          "files": [
+            "check.ts"
+          ]
+        }
+      }
+    ],
+    "globString": [
+      {
+        "at": {
+          "file": "package.json",
+          "line": 1
+        },
+        "path": "package.json",
+        "raw": {
+          "dependencies": {
+            "typescript": ">=5.0.0"
+          },
+          "items": [
+            "zero",
+            "one"
+          ],
+          "name": "api-contract-ref",
+          "nested": {
+            "key": 7
+          },
+          "nullable": null,
+          "slash/key": {
+            "tilde~key": 3
+          }
+        }
+      },
+      {
+        "at": {
+          "file": "packages/lib/package.json",
+          "line": 1
+        },
+        "path": "packages/lib/package.json",
+        "raw": {
+          "dependencies": {
+            "picomatch": "4.0.0"
+          },
+          "name": "lib"
+        }
+      },
+      {
+        "at": {
+          "file": "tsconfig.json",
+          "line": 1
+        },
+        "compilerOptions": {
+          "baseUrl": "fixtures/api-contract-ref",
+          "exactOptionalPropertyTypes": true,
+          "module": 199,
+          "moduleDetection": 3,
+          "moduleResolution": 99,
+          "noEmit": true,
+          "paths": {
+            "adr-fitness": [
+              "../../src/adr-fitness.d.ts"
+            ]
+          },
+          "strict": true,
+          "target": 9
+        },
+        "path": "tsconfig.json",
+        "raw": {
+          "compilerOptions": {
+            "exactOptionalPropertyTypes": true,
+            "module": "NodeNext",
+            "moduleDetection": "force",
+            "moduleResolution": "NodeNext",
+            "noEmit": true,
+            "paths": {
+              "adr-fitness": [
+                "../../src/adr-fitness.d.ts"
+              ]
+            },
+            "strict": true,
+            "target": "ES2022"
+          },
+          "files": [
+            "check.ts"
+          ]
+        }
+      },
+      {
+        "at": {
+          "file": "tsconfig.no-model-module.json",
+          "line": 1
+        },
+        "compilerOptions": {
+          "baseUrl": "fixtures/api-contract-ref",
+          "exactOptionalPropertyTypes": true,
+          "module": 199,
+          "moduleDetection": 3,
+          "moduleResolution": 99,
+          "noEmit": true,
+          "paths": {
+            "adr-fitness": [
+              "../../src/adr-fitness.d.ts"
+            ]
+          },
+          "strict": true,
+          "target": 9
+        },
+        "path": "tsconfig.no-model-module.json",
+        "raw": {
+          "compilerOptions": {
+            "baseUrl": ".",
+            "exactOptionalPropertyTypes": true,
+            "module": "NodeNext",
+            "moduleDetection": "force",
+            "moduleResolution": "NodeNext",
+            "noEmit": true,
+            "paths": {
+              "adr-fitness": [
+                "../../src/adr-fitness.d.ts"
+              ]
+            },
+            "strict": true,
+            "target": "ES2022"
+          },
+          "files": [
+            "no-model-module.ts"
+          ]
+        }
+      }
+    ]
+  },
+  "exportsOf": [
+    {
+      "at": {
+        "file": "check.ts",
+        "line": 41
+      },
+      "from": null,
+      "module": "check.ts",
+      "name": "default"
+    },
+    {
+      "at": {
+        "file": "no-model-module.ts",
+        "line": 3
+      },
+      "from": null,
+      "module": "no-model-module.ts",
+      "name": "Forbidden"
+    },
+    {
+      "at": {
+        "file": "packages/lib/src/lib.ts",
+        "line": 1
+      },
+      "from": null,
+      "module": "packages/lib/src/lib.ts",
+      "name": "libValue"
+    },
+    {
+      "at": {
+        "file": "src/index.ts",
+        "line": 6
+      },
+      "from": null,
+      "module": "src/index.ts",
+      "name": "Helper"
+    },
+    {
+      "at": {
+        "file": "src/index.ts",
+        "line": 5
+      },
+      "from": "./util.js",
+      "module": "src/index.ts",
+      "name": "helper"
+    },
+    {
+      "at": {
+        "file": "src/index.ts",
+        "line": 7
+      },
+      "from": null,
+      "module": "src/index.ts",
+      "name": "value"
+    },
+    {
+      "at": {
+        "file": "src/util.ts",
+        "line": 5
+      },
+      "from": null,
+      "module": "src/util.ts",
+      "name": "Helper"
+    },
+    {
+      "at": {
+        "file": "src/util.ts",
+        "line": 1
+      },
+      "from": null,
+      "module": "src/util.ts",
+      "name": "helper"
+    }
+  ],
+  "importersOf": {
+    "exclude": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 3
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "typescript",
+        "target": {
+          "kind": "external",
+          "name": "typescript"
+        },
+        "typeOnly": false
+      }
+    ],
+    "external": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 3
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "typescript",
+        "target": {
+          "kind": "external",
+          "name": "typescript"
+        },
+        "typeOnly": false
+      }
+    ],
+    "include": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 3
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "typescript",
+        "target": {
+          "kind": "external",
+          "name": "typescript"
+        },
+        "typeOnly": false
+      }
+    ],
+    "module": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 1
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 2
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 5
+        },
+        "from": "src/index.ts",
+        "kind": "reexport",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 12
+        },
+        "from": "src/index.ts",
+        "kind": "dynamic",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      }
+    ],
+    "only": [],
+    "unresolved": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 4
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./missing.js",
+        "target": {
+          "kind": "unresolved"
+        },
+        "typeOnly": false
+      }
+    ]
+  },
+  "importsFrom": {
+    "default": [
+      {
+        "at": {
+          "file": "check.ts",
+          "line": 1
+        },
+        "from": "check.ts",
+        "kind": "static",
+        "specifier": "adr-fitness",
+        "target": {
+          "kind": "external",
+          "name": "adr-fitness"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "no-model-module.ts",
+          "line": 1
+        },
+        "from": "no-model-module.ts",
+        "kind": "static",
+        "specifier": "adr-fitness",
+        "target": {
+          "kind": "external",
+          "name": "adr-fitness"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 1
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 2
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 3
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "typescript",
+        "target": {
+          "kind": "external",
+          "name": "typescript"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 4
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./missing.js",
+        "target": {
+          "kind": "unresolved"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 5
+        },
+        "from": "src/index.ts",
+        "kind": "reexport",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 12
+        },
+        "from": "src/index.ts",
+        "kind": "dynamic",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 14
+        },
+        "from": "src/index.ts",
+        "kind": "require",
+        "specifier": "fs",
+        "target": {
+          "kind": "external",
+          "name": "node:fs"
+        },
+        "typeOnly": false
+      }
+    ],
+    "exclude": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 1
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 3
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "typescript",
+        "target": {
+          "kind": "external",
+          "name": "typescript"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 4
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./missing.js",
+        "target": {
+          "kind": "unresolved"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 5
+        },
+        "from": "src/index.ts",
+        "kind": "reexport",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 12
+        },
+        "from": "src/index.ts",
+        "kind": "dynamic",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 14
+        },
+        "from": "src/index.ts",
+        "kind": "require",
+        "specifier": "fs",
+        "target": {
+          "kind": "external",
+          "name": "node:fs"
+        },
+        "typeOnly": false
+      }
+    ],
+    "include": [
+      {
+        "at": {
+          "file": "check.ts",
+          "line": 1
+        },
+        "from": "check.ts",
+        "kind": "static",
+        "specifier": "adr-fitness",
+        "target": {
+          "kind": "external",
+          "name": "adr-fitness"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "no-model-module.ts",
+          "line": 1
+        },
+        "from": "no-model-module.ts",
+        "kind": "static",
+        "specifier": "adr-fitness",
+        "target": {
+          "kind": "external",
+          "name": "adr-fitness"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 1
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 2
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 3
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "typescript",
+        "target": {
+          "kind": "external",
+          "name": "typescript"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 4
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./missing.js",
+        "target": {
+          "kind": "unresolved"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 5
+        },
+        "from": "src/index.ts",
+        "kind": "reexport",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 12
+        },
+        "from": "src/index.ts",
+        "kind": "dynamic",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": false
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 14
+        },
+        "from": "src/index.ts",
+        "kind": "require",
+        "specifier": "fs",
+        "target": {
+          "kind": "external",
+          "name": "node:fs"
+        },
+        "typeOnly": false
+      }
+    ],
+    "only": [
+      {
+        "at": {
+          "file": "check.ts",
+          "line": 1
+        },
+        "from": "check.ts",
+        "kind": "static",
+        "specifier": "adr-fitness",
+        "target": {
+          "kind": "external",
+          "name": "adr-fitness"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "no-model-module.ts",
+          "line": 1
+        },
+        "from": "no-model-module.ts",
+        "kind": "static",
+        "specifier": "adr-fitness",
+        "target": {
+          "kind": "external",
+          "name": "adr-fitness"
+        },
+        "typeOnly": true
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 2
+        },
+        "from": "src/index.ts",
+        "kind": "static",
+        "specifier": "./util.js",
+        "target": {
+          "kind": "module",
+          "path": "src/util.ts"
+        },
+        "typeOnly": true
+      }
+    ]
+  },
+  "modules": {
+    "allowEmpty": [],
+    "allowEmptyFalse": [
+      {
+        "at": {
+          "file": "check.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "check.ts"
+      },
+      {
+        "at": {
+          "file": "no-model-module.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "no-model-module.ts"
+      },
+      {
+        "at": {
+          "file": "packages/lib/src/lib.ts",
+          "line": 1
+        },
+        "package": "lib",
+        "path": "packages/lib/src/lib.ts"
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "src/index.ts"
+      },
+      {
+        "at": {
+          "file": "src/util.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "src/util.ts"
+      }
+    ],
+    "globArray": [
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "src/index.ts"
+      },
+      {
+        "at": {
+          "file": "src/util.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "src/util.ts"
+      }
+    ],
+    "globString": [
+      {
+        "at": {
+          "file": "check.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "check.ts"
+      },
+      {
+        "at": {
+          "file": "no-model-module.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "no-model-module.ts"
+      },
+      {
+        "at": {
+          "file": "packages/lib/src/lib.ts",
+          "line": 1
+        },
+        "package": "lib",
+        "path": "packages/lib/src/lib.ts"
+      },
+      {
+        "at": {
+          "file": "src/index.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "src/index.ts"
+      },
+      {
+        "at": {
+          "file": "src/util.ts",
+          "line": 1
+        },
+        "package": "api-contract-ref",
+        "path": "src/util.ts"
+      }
+    ]
+  },
+  "packages": {
+    "allowEmpty": [],
+    "allowEmptyFalse": [
+      {
+        "at": {
+          "file": "package.json",
+          "line": 1
+        },
+        "dependencies": {
+          "typescript": ">=5.0.0"
+        },
+        "devDependencies": {},
+        "directory": "",
+        "name": "api-contract-ref",
+        "peerDependencies": {}
+      },
+      {
+        "at": {
+          "file": "packages/lib/package.json",
+          "line": 1
+        },
+        "dependencies": {
+          "picomatch": "4.0.0"
+        },
+        "devDependencies": {},
+        "directory": "packages/lib",
+        "name": "lib",
+        "peerDependencies": {}
+      }
+    ],
+    "globArray": [
+      {
+        "at": {
+          "file": "package.json",
+          "line": 1
+        },
+        "dependencies": {
+          "typescript": ">=5.0.0"
+        },
+        "devDependencies": {},
+        "directory": "",
+        "name": "api-contract-ref",
+        "peerDependencies": {}
+      },
+      {
+        "at": {
+          "file": "packages/lib/package.json",
+          "line": 1
+        },
+        "dependencies": {
+          "picomatch": "4.0.0"
+        },
+        "devDependencies": {},
+        "directory": "packages/lib",
+        "name": "lib",
+        "peerDependencies": {}
+      }
+    ],
+    "globString": [
+      {
+        "at": {
+          "file": "package.json",
+          "line": 1
+        },
+        "dependencies": {
+          "typescript": ">=5.0.0"
+        },
+        "devDependencies": {},
+        "directory": "",
+        "name": "api-contract-ref",
+        "peerDependencies": {}
+      },
+      {
+        "at": {
+          "file": "packages/lib/package.json",
+          "line": 1
+        },
+        "dependencies": {
+          "picomatch": "4.0.0"
+        },
+        "devDependencies": {},
+        "directory": "packages/lib",
+        "name": "lib",
+        "peerDependencies": {}
+      }
+    ]
+  },
+  "statementsOf": {
+    "check.ts": [
+      "import",
+      "declaration",
+      "export"
+    ],
+    "no-model-module.ts": [
+      "import",
+      "declaration"
+    ],
+    "packages/lib/src/lib.ts": [
+      "declaration"
+    ],
+    "src/index.ts": [
+      "import",
+      "import",
+      "import",
+      "import",
+      "reexport",
+      "export",
+      "declaration",
+      "declaration",
+      "expression",
+      "expression",
+      "declaration",
+      "expression",
+      "other"
+    ],
+    "src/util.ts": [
+      "declaration",
+      "declaration"
+    ]
+  }
+}

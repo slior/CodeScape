@@ -1,0 +1,9 @@
+adr: "001"
+decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
+checksHash: sha256:b6d548843d5684f60150c5c6dabfeebeaef1ad358542edb52e91be3d096133de
+claims:
+  - id: "001.1"
+    statement: Module src/a.ts is present.
+    kind: structure
+    status: automated
+    check: modulePresent

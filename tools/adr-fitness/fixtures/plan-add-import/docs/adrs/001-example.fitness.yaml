@@ -1,0 +1,9 @@
+adr: "001"
+decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
+checksHash: sha256:3e35fe76a3117efc4d61143db79c2e97d95ac6b8bf47bf2fe9e3fc6ecd733bb8
+claims:
+  - id: "001.1"
+    statement: No module under src/** imports node:fs.
+    kind: structure
+    status: automated
+    check: noFs
