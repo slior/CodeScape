@@ -5,17 +5,17 @@ claims:
     statement: Ignore rules are gitignore-style, the last matching pattern wins, and
       a pattern that starts with ! re-includes.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "009.2"
     statement: Merge order is the language defaults, then top-level ignore, then
       languages.typescript.ignore, then each --ignore glob.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "009.3"
     statement: The walk records .ts and .tsx files, skips .d.ts, and does not enter
       an ignored path.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true

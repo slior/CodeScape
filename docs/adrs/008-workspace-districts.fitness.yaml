@@ -1,32 +1,33 @@
 adr: "008"
 decisionHash: sha256:20accc02a47cda085be1e7004cfb1b9a1f905e2d7f070f9bf556830d11385235
+checksHash: sha256:f665ebfec3fe5ec0db9fc65c26432f6c74aea8d043e281ed81da9fa239c8e9e2
 claims:
   - id: "008.1"
     statement: loadWorkspaces and selectWorkspacePackages in @sw3d/analyze build
       districts from npm workspaces.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: analyzeBuildsDistrictsFromWorkspaces
   - id: "008.2"
     statement: A missing root package.json is not fatal, and that folder is one
       district whose path is empty.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "008.3"
     statement: A root package.json that is invalid JSON is fatal before any snapshot
       output.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "008.4"
     statement: When packages nest or overlap, a source file belongs to the package
       whose real root is the longest prefix of the file's real path.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "008.5"
     statement: A file owned by no package is not a node.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true

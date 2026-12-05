@@ -66,7 +66,7 @@ describe("snapshot fatals leave --out untouched", () => {
     expectNoOutput(path.join(fixtureRoot, "bad-json"));
   });
 
-  it("rejects invalid root package.json", () => {
+  it("[008.3] rejects invalid root package.json", () => {
     expectNoOutput(path.join(fixtureRoot, "bad-pkg"));
   });
 
@@ -281,7 +281,7 @@ describe("snapshot success", () => {
     expect(parsed.nodes.some((node) => node.path === "packages/core/src/secret.ts" && node.kind === "box")).toBe(true);
   });
 
-  it("writes one district named by the folder basename when package.json is absent", () => {
+  it("[008.2] writes one district named by the folder basename when package.json is absent", () => {
     const root = mkdtempSync(path.join(tmpdir(), "sw3d-nomanifest-"));
     roots.push(root);
     const dist = fakeViewer(root);

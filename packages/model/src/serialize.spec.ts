@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { districtId, fileBoxId } from "./ids.js";
 import { serializeWorld } from "./index.js";
-import type { World } from "./types.js";
+import type { CityStructure, World } from "./types.js";
 
 const expected = `{
   "version": 1,
@@ -170,6 +170,15 @@ describe("serializeWorld", () => {
       "utf8-bmp",
       "utf8-supplementary",
     ]);
+  });
+
+  it("[006.3] accepts a World and rejects a CityStructure at compile time", () => {
+    const city: CityStructure = { version: 1, name: "demo", nodes: [], edges: [], warnings: [] };
+    // @ts-expect-error serializeWorld takes a World. A CityStructure is never serialized.
+    const writeCity = (): string => serializeWorld(city);
+    expect(typeof writeCity).toBe("function");
+    const world: World = { version: 1, name: "demo", nodes: [], edges: [], warnings: [] };
+    expect(JSON.parse(serializeWorld(world))).toEqual(world);
   });
 
   it("throws on a non-finite coordinate", () => {

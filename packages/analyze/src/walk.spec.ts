@@ -23,7 +23,7 @@ function write(root: string, rel: string, text: string): void {
 const rootPackage: WorkspacePackage = { path: "", name: "demo" };
 
 describe("walkSource", () => {
-  it("visits in UTF-8 byte order, depth-first, and keeps only .ts and .tsx", () => {
+  it("[009.3] visits in UTF-8 byte order, depth-first, and keeps only .ts and .tsx", () => {
     withRoot((root) => {
       write(root, "b.ts", "export const b = 1;\n");
       write(root, "a.ts", "export const a = 1;\n");
@@ -49,7 +49,7 @@ describe("walkSource", () => {
     });
   });
 
-  it("drops a root file that no workspace package owns", () => {
+  it("[008.5] drops a root file that no workspace package owns", () => {
     withRoot((root) => {
       write(root, "top.ts", "export const top = 1;\n");
       write(root, "packages/core/package.json", JSON.stringify({ name: "core" }));
@@ -59,7 +59,7 @@ describe("walkSource", () => {
     });
   });
 
-  it("assigns a nested file to the longer real-path prefix", () => {
+  it("[008.4] assigns a nested file to the longer real-path prefix", () => {
     withRoot((root) => {
       write(root, "packages/outer/src/a.ts", "export const a = 1;\n");
       write(root, "packages/outer/inner/src/b.ts", "export const b = 1;\n");
@@ -154,7 +154,7 @@ describe("walkSource", () => {
     });
   });
 
-  it("re-includes a child of generated/* and does not re-include a child of node_modules", () => {
+  it("[009.3] re-includes a child of generated/* and does not re-include a child of node_modules", () => {
     withRoot((root) => {
       write(root, "generated/keep.ts", "export const k = 1;\n");
       write(root, "generated/drop.ts", "export const d = 1;\n");

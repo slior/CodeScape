@@ -5,16 +5,17 @@ claims:
     statement: compose(graph, packages) returns a CityStructure of version 1 with
       name, nodes, edges, and warnings.
     kind: output
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "006.2"
     statement: layout(city) returns a World of version 1 with name, nodes that carry
       poses, edges that carry polylines, and warnings.
     kind: output
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "006.3"
-    statement: CityStructure is not written to disk, and serializeWorld accepts a World.
+    statement: serializeWorld, the writer of world.json, accepts a World, and
+      passing it a CityStructure is a compile error.
     kind: output
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true

@@ -20,7 +20,7 @@ function write(root: string, rel: string, text: string): void {
 }
 
 describe("loadWorkspaces", () => {
-  it("uses the folder basename when package.json is missing", () => {
+  it("[008.2] uses the folder basename when package.json is missing", () => {
     withRoot((root) => {
       expect(loadWorkspaces(root)).toEqual({
         packages: [{ path: "", name: path.basename(root) }],
@@ -44,7 +44,7 @@ describe("loadWorkspaces", () => {
     });
   });
 
-  it("returns fatal for invalid root JSON", () => {
+  it("[008.3] returns fatal for invalid root JSON", () => {
     withRoot((root) => {
       write(root, "package.json", "{");
       expect(loadWorkspaces(root)).toEqual({

@@ -28,6 +28,13 @@ describe("ids", () => {
     );
   });
 
+  it("[007.3] measures each component in UTF-8 bytes, not UTF-16 code units", () => {
+    expect(cityId("é")).toBe("city:2:é");
+    expect(buildingId("😀")).toBe("building:4:😀");
+    expect(symbolBoxId("é.ts", "😀")).toBe("box:5:é.ts4:😀");
+    expect(districtId("日本")).toBe("district:6:日本");
+  });
+
   it("keeps ids unique when paths contain colon, hash, and :box:", () => {
     const ids = [
       fileBoxId("foo:box:bar"),

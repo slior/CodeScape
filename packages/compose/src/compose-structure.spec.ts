@@ -94,7 +94,7 @@ describe("compose structure", () => {
     ).toThrow(EmptySourceError);
   });
 
-  it("[012.2] labels the only district with the folder basename", () => {
+  it("[006.1] [012.2] labels the only district with the folder basename", () => {
     const graph = {
       name: "demo",
       files: [{ path: "src/only.ts" }],
@@ -233,7 +233,7 @@ describe("compose structure", () => {
     for (const edge of structure.edges) expect(edge).not.toHaveProperty("points");
   });
 
-  it("gives an overlapping file to the longest package prefix", () => {
+  it("[008.4] [008.5] gives an overlapping file to the longest package prefix", () => {
     const coreFile = "pkg/core/src/a.ts";
     const trap = "pkg/core-extra/a.ts";
     const util = "pkg/util.ts";

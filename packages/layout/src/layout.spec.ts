@@ -66,7 +66,7 @@ function nestedCity(): CityStructure {
 }
 
 describe("layout", () => {
-  test("[016.3] two calls return the same world", () => {
+  test("[006.2] [016.3] two calls return the same world", () => {
     const city = flatCity();
     const expected: World = {
       version: 1,

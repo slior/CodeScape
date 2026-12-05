@@ -16,5 +16,5 @@ claims:
   - id: "007.3"
     statement: Each id component uses its UTF-8 byte length, not a UTF-16 code-unit length.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true

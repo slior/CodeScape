@@ -11,7 +11,7 @@ const TYPESCRIPT_DEFAULTS = [
 ] as const;
 
 describe("mergeIgnorePatterns", () => {
-  it("orders defaults, top-level ignore, typescript ignore, then CLI patterns", () => {
+  it("[009.2] orders defaults, top-level ignore, typescript ignore, then CLI patterns", () => {
     expect(
       mergeIgnorePatterns(
         TYPESCRIPT_DEFAULTS,
@@ -82,7 +82,7 @@ describe("mergeIgnorePatterns", () => {
 });
 
 describe("isIgnored", () => {
-  it("lets the last matching pattern win", () => {
+  it("[009.1] lets the last matching pattern win", () => {
     expect(isIgnored("keep.ts", "keep.ts", ["*.ts", "!keep.ts"], false)).toBe(false);
     expect(isIgnored("other.ts", "other.ts", ["*.ts", "!keep.ts"], false)).toBe(true);
     expect(isIgnored("keep.ts", "keep.ts", ["!keep.ts", "*.ts"], false)).toBe(true);
