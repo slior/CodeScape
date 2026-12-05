@@ -10,7 +10,7 @@ import {
 } from "./index.js";
 
 describe("ids", () => {
-  it("writes the byte length of each component", () => {
+  it("[007.1] [007.2] writes the byte length of each component", () => {
     expect(cityId("dialectic")).toBe("city:9:dialectic");
     expect(districtId("")).toBe("district:0:");
     expect(districtId("packages/core")).toBe("district:13:packages/core");

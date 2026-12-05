@@ -68,7 +68,7 @@ function deepFreeze<T>(value: T): T {
 }
 
 describe("compose structure", () => {
-  it("throws EmptySourceError when no owned source file remains", () => {
+  it("[012.3] throws EmptySourceError when no owned source file remains", () => {
     const packages: readonly WorkspacePackage[] = [{ path: "", name: "demo" }];
     const empty: CodeGraph = {
       name: "demo",
@@ -94,7 +94,7 @@ describe("compose structure", () => {
     ).toThrow(EmptySourceError);
   });
 
-  it("labels the only district with the folder basename", () => {
+  it("[012.2] labels the only district with the folder basename", () => {
     const graph = {
       name: "demo",
       files: [{ path: "src/only.ts" }],
@@ -123,7 +123,7 @@ describe("compose structure", () => {
     } satisfies CityStructure);
   });
 
-  it("builds the containment tree for workspace packages", () => {
+  it("[012.1] [012.2] [013.1] [013.3] builds the containment tree for workspace packages", () => {
     const architectPath = "packages/core/src/agents/prompts/architect-prompts.ts";
     const rolePath = "packages/core/src/agents/role-based-agent.ts";
     const phasePath = "packages/core/src/state-machine.ts";

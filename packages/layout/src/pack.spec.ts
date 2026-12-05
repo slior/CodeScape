@@ -42,7 +42,7 @@ function gapBetween(left: PackedFootprint, right: PackedFootprint): boolean {
 }
 
 describe("pack", () => {
-  test("three equal children place b, c, a on separate rows", () => {
+  test("[017.1] [017.2] three equal children place b, c, a on separate rows", () => {
     const children = [
       child("a", 10, 10),
       child("b", 10, 10),
@@ -68,13 +68,13 @@ describe("pack", () => {
     expect(packed.placements.map((item) => item.id).sort()).toEqual(["a", "b", "c"]);
   });
 
-  test("strength sums every undirected weight into the placed set", () => {
+  test("[017.1] strength sums every undirected weight into the placed set", () => {
     const children = [child("h", 10, 10), child("c", 10, 10), child("a", 10, 10), child("b", 10, 10)];
     const edges = [road("h", "c", 10), road("h", "a", 2), road("h", "b", 3), road("c", "a", 2)];
     expect(orderChildren(children, edges).map((item) => item.id)).toEqual(["h", "c", "a", "b"]);
   });
 
-  test("undirected weight adds both directed roads", () => {
+  test("[017.1] undirected weight adds both directed roads", () => {
     const children = [
       child("a", 10, 10),
       child("b", 10, 10),
@@ -92,7 +92,7 @@ describe("pack", () => {
     expect(orderChildren(children, edges)[0]?.id).toBe("a");
   });
 
-  test("affinity ties place the UTF-8-earlier path first", () => {
+  test("[017.1] affinity ties place the UTF-8-earlier path first", () => {
     const earlier: FootprintChild = {
       id: "later-in-utf16",
       path: "\uE000",
@@ -133,7 +133,7 @@ describe("pack", () => {
     expect(paddingFor(7, 10, 10, 12)).toBe(4);
   });
 
-  test("an unequal-footprint swap is kept only after a full repack", () => {
+  test("[017.5] an unequal-footprint swap is kept only after a full repack", () => {
     const children = [
       child("a", 10, 10, "building"),
       child("b", 16, 10, "building"),

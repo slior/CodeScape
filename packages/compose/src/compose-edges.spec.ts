@@ -65,7 +65,7 @@ function assertNoCoordinates(structure: CityStructure): void {
 }
 
 describe("compose edges", () => {
-  it("draws src-collapsed roads in both directions and aggregates portal weight", () => {
+  it("[013.2] [013.3] draws src-collapsed roads in both directions and aggregates portal weight", () => {
     const runnerPath = "packages/core/src/agents/runner.ts";
     const otherPath = "packages/core/src/agents/other.ts";
     const storePath = "packages/core/src/state/store.ts";

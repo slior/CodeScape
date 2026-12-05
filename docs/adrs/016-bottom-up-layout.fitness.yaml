@@ -1,0 +1,26 @@
+adr: "016"
+decisionHash: sha256:bcf5ffc10d153ade421611381b5d26560bfa005d6c10b9a2a9dd280a0616292d
+claims:
+  - id: "016.1"
+    statement: Layout places a building that contains two boxes at (10, 10) with
+      width 30 and depth 48, and places those boxes at (20, 20) and (20, 38).
+    kind: output
+    status: automated
+    spec: true
+  - id: "016.4"
+    statement: layoutNode finishes each courtyard child before the parent packs it.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.
+  - id: "016.2"
+    statement: After the root returns, stored poses are world-space because each
+      shift added the parent's origin.
+    kind: output
+    status: automated
+    spec: true
+  - id: "016.3"
+    statement: A box footprint is 10 by 10 on the ground and 8 tall, and a portal is
+      an 8 by 8 by 8 node of mass 0 placed by its parent.
+    kind: output
+    status: automated
+    spec: true

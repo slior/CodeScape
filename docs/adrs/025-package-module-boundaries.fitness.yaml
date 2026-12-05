@@ -1,0 +1,69 @@
+adr: "025"
+decisionHash: sha256:8d45e39cd8b259ab02020f5333c51cd60d1275e4633499ee053e62c1825c205c
+checksHash: sha256:49a7401bb84eb846c2abeb00b510140fe8a83d47e9d3429b81904dc470d2671a
+claims:
+  - id: "025.1"
+    statement: "For each of model, parser-typescript, compose, layout, analyze:
+      `packages/<name>/src/index.ts` top-level statements are only `import`
+      and/or `reexport` (no `declaration` / `expression` / `other`)."
+    kind: structure
+    status: automated
+    check: packageEntriesOnlyReexport
+  - id: "025.2"
+    statement: "`packages/viewer/src/index.ts` has no exports (`exportsOf` empty)
+      and does not re-export application API."
+    kind: structure
+    status: automated
+    check: viewerEntryExportsNothing
+  - id: "025.3"
+    statement: "@sw3d/model keeps interfaces in src/types.ts, length-prefixed ids in
+      src/ids.ts, and serializeWorld in src/serialize.ts."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "025.4"
+    statement: "@sw3d/parser-typescript keeps createTypeScriptParser in
+      src/create-parser.ts, file parsing in src/parse-file.ts, and specifier
+      classification in src/resolve.ts."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "025.5"
+    statement: "@sw3d/compose keeps the tree, the edges, and mass in src/compose.ts."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "025.6"
+    statement: "@sw3d/layout keeps the bottom-up walk in src/layout.ts, row packing
+      in src/pack.ts, rim markers in src/portals.ts, and polylines in
+      src/roads.ts."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "025.7"
+    statement: "@sw3d/analyze keeps the process entry in src/bin.ts, argument
+      parsing in src/cli.ts, the snapshot walk in src/snapshot.ts, config in
+      src/config.ts, ignore in src/ignore.ts, workspaces in src/workspaces.ts,
+      the file walk in src/walk.ts, publish in src/publish.ts, the server in
+      src/view.ts, and SnapshotFatal in src/fatal.ts."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "025.8"
+    statement: "@sw3d/viewer keeps constants in src/types.ts, walk math in
+      src/helpers.ts, courtyard geometry in src/scene.ts, and Three.js plus DOM
+      in src/main.ts."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "025.9"
+    statement: Each package src/index.ts re-exports the package entry and defines
+      nothing of its own, and packages/viewer/src/index.ts exports nothing.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "025.10"
+    statement: Tests are *.spec.ts files beside the source.
+    kind: structure
+    status: none
+    reason: Not automated yet.

@@ -2,8 +2,9 @@
 name: record-decisions
 description: >-
   Extracts design decisions from a plan, asks which ones to record, and writes
-  architecture decision records under docs/adrs. Use when asked to record
-  decisions, write an ADR, or turn a plan into architecture decision records.
+  architecture decision records under docs/adrs, plus a fitness sidecar for
+  each new record. Use when asked to record decisions, write an ADR, or turn a
+  plan into architecture decision records.
 ---
 
 # Record decisions
@@ -19,7 +20,7 @@ Read a plan, list the design decisions in it, and wait. Write an ADR only for a 
 | Plan file | Yes | Path to one plan. If it is missing, ask for it and stop. |
 | Decisions | No | The user may name decisions up front. Still show the full list and wait, unless they already picked from a list you showed in this conversation. |
 
-Do not commit. Do not create a README. When you add a record, add its row to `docs/adrs/index.md`.
+Do not commit. Do not create a README. When you add a record, add its row to `docs/adrs/index.md`, then write `docs/adrs/NNN-slug.fitness.yaml`.
 
 ## Steps
 
@@ -34,6 +35,7 @@ Copy this checklist and finish it in order.
 - [ ] 6. Write one ADR per pick
 - [ ] 7. Check each file
 - [ ] 8. Report the paths
+- [ ] 9. Write sidecar + rehash
 ```
 
 ### 1. Read the existing ADRs
@@ -111,7 +113,7 @@ The filename is `docs/adrs/NNN-short-kebab-title.md`. The kebab title is a few w
 
 ### 6. Write one ADR per pick
 
-Write the file yourself. One decision, one file.
+Write the file yourself. One decision, one file. The fitness sidecar is a second file, written in step 9 after this markdown and its index row. It is not a second ADR.
 
 Before writing a file, re-read the ADRs it depends on, including ones you wrote earlier in this run. Use their titles verbatim in links.
 
@@ -189,7 +191,7 @@ Read the file you just wrote.
 - The only sections are Status, Context, Decision, Consequences, in that order.
 - Status has the date and the dependency links, and no document or commit.
 - Every dependency link points at a real file, and that file's number is lower.
-- A picked decision has one file. A skipped decision has none.
+- A picked decision has one ADR file. A skipped decision has none. The fitness sidecar from step 9 is not a second ADR.
 - Facts folded in from a skipped decision appear in the ADR that uses them.
 - The Decision still contains the rules, not only the slogan version of the choice.
 
@@ -197,9 +199,54 @@ Fix the file before reporting it.
 
 ### 8. Report the paths
 
-List the new files in number order, each with its title and its Depends on ids. Say which skipped decisions were folded into which file.
+List the new ADR files in number order, each with its title and its Depends on ids. Say which skipped decisions were folded into which file. Step 9 appends each sidecar path to this list.
 
-Add one row per new file to `docs/adrs/index.md`, in number order. The row has the linked title, the accepted date, a one-sentence decision, and links to the records it depends on. Use `none` when there is no earlier ADR. Do not commit.
+Add one row per new file to `docs/adrs/index.md`, in number order. The row has the linked title, the accepted date, a one-sentence decision, and links to the records it depends on. Use `none` when there is no earlier ADR.
+
+After the markdown and that index row, step 9 writes `docs/adrs/NNN-slug.fitness.yaml`. The sidecar needs at least one claim and a placeholder `decisionHash`. A plan with no checkable rule uses `status: none` and a non-empty `reason`. A plan that already states a checkable rule puts that rule in `statement`. If this same change adds the check function, set `status: automated` and `check` to that export name. If this same change tags an existing test that proves the rule, set `status: automated` and `spec: true`, and do not set `check`. If neither the check nor the tag exists yet, `status: none` with a `reason` is correct. Then run `node tools/adr-fitness/dist/bin.js rehash`. After rehash, you may run `npm run fitness`. Do not commit.
+
+### 9. Write sidecar + rehash
+
+Do this after the ADR markdown and its row in `docs/adrs/index.md`. One sidecar per new ADR. The path is `docs/adrs/NNN-slug.fitness.yaml`. `NNN-slug` is the markdown file name without `.md`.
+
+Field rules are in `tools/adr-fitness/README.md`. Two README lines are stale: an automated claim does not make `check` exit 2, and rehash does not leave `checksHash` unchanged; follow this skill's `checksHash` paragraph. Required fields:
+
+| Field | Meaning |
+| --- | --- |
+| `adr` | The ADR number. It matches the number in the file name. |
+| `decisionHash` | `sha256:` and 64 lowercase hex digits. Write a placeholder. Rehash replaces it. |
+| `claims` | One or more claims. An empty list is invalid. |
+
+`checksHash` is optional. Omit it on a new sidecar. Rehash removes it when `docs/adrs/checks/NNN.ts` does not exist. When that file exists and its closure resolves, rehash writes a new `checksHash`.
+
+Each claim has `id`, `statement`, `kind`, and `status`. `id` is `<adr>.<n>`, such as `015.1`. `kind` is `structure`, `config`, `output`, `cli`, or `judgment`. `status` is `automated`, `llm`, `manual`, `none`, or `superseded`. A `none` claim has a non-empty `reason` and no `check` or `spec`.
+
+Write at least one claim. When the plan states no checkable rule, set `status: none` and a non-empty `reason`. When the plan already states a checkable rule, put that rule in `statement`. If this same change adds the check function, set `status: automated` and `check` to that export name. If this same change tags an existing test that proves the rule, set `status: automated` and `spec: true`, and do not set `check`. If neither the check nor the tag exists yet, `status: none` with a `reason` is correct.
+
+The statement is the rule. It does not name the plan, a spec, a design doc, or a commit.
+
+Use 64 zeros as the placeholder hash. Replace `015` with the real number:
+
+```yaml
+adr: "015"
+decisionHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+claims:
+  - id: "015.1"
+    statement: "State the checkable rule here."
+    kind: structure
+    status: none
+    reason: "Not automated yet."
+```
+
+From the repository root, run:
+
+```bash
+node tools/adr-fitness/dist/bin.js rehash
+```
+
+Rehash rewrites `decisionHash` and prints nothing when it succeeds. If `tools/adr-fitness/dist/bin.js` is missing, run `npx nx build adr-fitness`, then run the rehash command again. After rehash, you may run `npm run fitness`.
+
+Read the sidecar again. `decisionHash` must no longer be the placeholder. When this change added `docs/adrs/checks/NNN.ts`, `checksHash` must be present. Add the sidecar path to the step 8 report. Do not commit.
 
 ## Example of Status
 

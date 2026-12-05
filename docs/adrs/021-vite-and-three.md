@@ -21,7 +21,7 @@ Phase 1 copies this build into the snapshot. [001 - Split the pipeline into six 
 
 - The viewer is a Vite app. vite.config.ts sets base to "./" so asset URLs are relative. The build writes packages/viewer/dist/index.html and packages/viewer/dist/assets/viewer.js.
 - index.html is the page shell: a canvas, a detail panel, a breadcrumb nav, and a full-screen version message.
-- main.ts is the only module that imports three and the only module that touches the DOM. It creates the WebGL renderer, scene, perspective camera, lights, meshes, and the frame loop. It fetches ./world.json.
+- main.ts is the only module that runtime-imports three and the only module that touches the DOM. Type-only imports of three do not count as runtime imports. main.ts creates the WebGL renderer, scene, perspective camera, lights, meshes, and the frame loop. It fetches ./world.json.
 - scene.ts builds the courtyard geometry as plain data: footprints, edges, walkable-cell keys. It does not import three.
 - helpers.ts answers world queries and walk math. It does not import three and does not touch the DOM.
 - types.ts holds constants and small types. No behavior.
@@ -32,7 +32,7 @@ Phase 1 copies this build into the snapshot. [001 - Split the pipeline into six 
 ## Consequences
 
 - Courtyard math can be unit-tested without a GPU and without a browser canvas.
-- A Three.js upgrade is confined to main.ts and package.json. scene.ts does not break when a mesh API changes, because it has no mesh.
+- A runtime upgrade of Three.js is confined to main.ts and package.json. A change to the Three.js types named by types.ts also touches types.ts. scene.ts does not break when a mesh API changes, because it has no mesh.
 - Relative base means the same dist files work after analyze copies them next to world.json. An absolute base would 404 in the snapshot.
 - The viewer tsconfig cannot match the library NodeNext tsconfig. [002 - Build the repo as an npm and Nx TypeScript workspace](002-npm-nx-typescript-workspace.md) already split moduleResolution for this reason.
 - The snapshot ships the bundle, not the TypeScript source and not three as a separate install. The person opening the snapshot does not run npm install.

@@ -1,0 +1,23 @@
+adr: "011"
+decisionHash: sha256:7f5a9619663b61e4b177e14a787ddfa8c01d0100ef2e3ff90932c38c71cd3632
+claims:
+  - id: "011.1"
+    statement: Each specifier is classified as a workspace specifier, then a
+      relative specifier, then a bare specifier, and the first matching rule
+      wins with no filesystem resolver.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "011.2"
+    statement: A workspace or relative specifier that maps to a path in
+      includedPaths is internal, and any other such specifier is dropped with no
+      road and no portal.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "011.3"
+    statement: A bare specifier is external whether or not it would resolve on disk,
+      and no warning is written for it.
+    kind: structure
+    status: none
+    reason: Not automated yet.

@@ -66,7 +66,7 @@ function nestedCity(): CityStructure {
 }
 
 describe("layout", () => {
-  test("two calls return the same world", () => {
+  test("[016.3] two calls return the same world", () => {
     const city = flatCity();
     const expected: World = {
       version: 1,
@@ -150,7 +150,7 @@ describe("layout", () => {
     expect(layout(city)).toEqual(layout(city));
   });
 
-  test("mass and poses are computed bottom-up", () => {
+  test("[013.4] [016.1] [016.2] mass and poses are computed bottom-up", () => {
     const world = layout(nestedCity());
     expect(layout(nestedCity())).toEqual(world);
     const byId = new Map(world.nodes.map((node) => [node.id, node]));

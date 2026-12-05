@@ -1,0 +1,36 @@
+adr: "018"
+decisionHash: sha256:f3142b658c9afc6d6971e6da1dc7f1e89450810053604e98a967728713ac542a
+claims:
+  - id: "018.1"
+    statement: placePortals for seven portals on a 10 by 10 block returns padding
+      4, separation 12, and content offset 12, and seats n0 at (5, 17) on the
+      north side.
+    kind: output
+    status: automated
+    spec: true
+  - id: "018.4"
+    statement: Portal markers are seated before any portal path is searched.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.
+  - id: "018.2"
+    statement: routeRoad and routePortal search 2-by-2 walkable cells with A*, and
+      neighbor expansion order is north, east, south, west.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.
+  - id: "018.3"
+    statement: An unreachable goal throws Error('no street path').
+    kind: output
+    status: none
+    reason: No existing test proves this yet.
+  - id: "018.5"
+    statement: placePortals seats portal markers on the rim centerline.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.
+  - id: "018.6"
+    statement: Separation g starts at 12.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.

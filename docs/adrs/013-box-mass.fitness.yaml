@@ -1,0 +1,31 @@
+adr: "013"
+decisionHash: sha256:c5bbae1c3c1dd7a9107595beb529aa20bd09b1c287017384a4da34e8743aabb4
+claims:
+  - id: "013.1"
+    statement: A box has mass 1, including a file box with unitKind file and a symbol box.
+    kind: output
+    status: automated
+    spec: true
+  - id: "013.2"
+    statement: A portal has mass 0.
+    kind: output
+    status: automated
+    spec: true
+  - id: "013.3"
+    statement: Every city, district, and building has mass equal to the sum of its
+      non-portal children.
+    kind: output
+    status: automated
+    spec: true
+  - id: "013.4"
+    statement: Layout assigns mass 1 and height 8 to each of two nested boxes, and
+      mass 2 and height 11.31 to their building and the city.
+    kind: output
+    status: automated
+    spec: true
+  - id: "013.5"
+    statement: Layout copies mass from the city tree and sets courtyard height to
+      max(8, 8 * sqrt(mass)).
+    kind: output
+    status: none
+    reason: No existing test proves this yet.

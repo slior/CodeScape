@@ -1,0 +1,20 @@
+adr: "006"
+decisionHash: sha256:5c8edb9b468d58c122acbfd89f4589da02bdc11938a0c6157a448e6620b53050
+claims:
+  - id: "006.1"
+    statement: compose(graph, packages) returns a CityStructure of version 1 with
+      name, nodes, edges, and warnings.
+    kind: output
+    status: none
+    reason: Not automated yet.
+  - id: "006.2"
+    statement: layout(city) returns a World of version 1 with name, nodes that carry
+      poses, edges that carry polylines, and warnings.
+    kind: output
+    status: none
+    reason: Not automated yet.
+  - id: "006.3"
+    statement: CityStructure is not written to disk, and serializeWorld accepts a World.
+    kind: output
+    status: none
+    reason: Not automated yet.

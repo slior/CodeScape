@@ -28,7 +28,7 @@ function fingerprint(dir: string): string {
 }
 
 describe("view", () => {
-  it("exits by rejecting when index.html is missing and does not change the directory", async () => {
+  it("[024.3] exits by rejecting when index.html is missing and does not change the directory", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "sw3d-view-"));
     roots.push(dir);
     writeFileSync(path.join(dir, "world.json"), "{\"version\":1}\n");
@@ -38,7 +38,7 @@ describe("view", () => {
     expect(fingerprint(dir)).toBe(before);
   });
 
-  it("exits by rejecting when world.json is missing and does not change the directory", async () => {
+  it("[024.3] exits by rejecting when world.json is missing and does not change the directory", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "sw3d-view-"));
     roots.push(dir);
     writeFileSync(path.join(dir, "index.html"), "<p>city</p>\n");
@@ -49,7 +49,7 @@ describe("view", () => {
     expect(existsSync(path.join(dir, "keep.txt"))).toBe(true);
   });
 
-  it("serves index.html on localhost and does not modify the directory", async () => {
+  it("[024.3] serves index.html on localhost and does not modify the directory", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "sw3d-view-"));
     roots.push(dir);
     writeFileSync(path.join(dir, "index.html"), "<!DOCTYPE html><p>city</p>\n");

@@ -1,0 +1,21 @@
+adr: "009"
+decisionHash: sha256:5c92d6fd7be3660eca208f7cc6cd3fb024e87315cc9c95c35ffe7fc91687dd83
+claims:
+  - id: "009.1"
+    statement: Ignore rules are gitignore-style, the last matching pattern wins, and
+      a pattern that starts with ! re-includes.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "009.2"
+    statement: Merge order is the language defaults, then top-level ignore, then
+      languages.typescript.ignore, then each --ignore glob.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "009.3"
+    statement: The walk records .ts and .tsx files, skips .d.ts, and does not enter
+      an ignored path.
+    kind: structure
+    status: none
+    reason: Not automated yet.

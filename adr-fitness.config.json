@@ -1,0 +1,17 @@
+{
+  "adrDir": "docs/adrs",
+  "sources": [
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "packages/*/*.ts"
+  ],
+  "configFiles": [
+    "package.json",
+    "tsconfig.base.json",
+    "nx.json",
+    "packages/*/package.json",
+    "packages/*/tsconfig*.json",
+    "packages/*/project.json"
+  ],
+  "testGlobs": ["packages/*/src/**/*.spec.ts"]
+}

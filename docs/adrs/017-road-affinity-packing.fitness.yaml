@@ -1,0 +1,37 @@
+adr: "017"
+decisionHash: sha256:e449c1eb028a0ea08278240e9b2102c4cbec656e8c63c13057108a9a5e5d08df
+claims:
+  - id: "017.1"
+    statement: Courtyard children are ordered by undirected road weight, seeded by
+      the child whose weights to the others sum highest, and a weight tie places
+      path U+E000 before U+10000.
+    kind: output
+    status: automated
+    spec: true
+  - id: "017.2"
+    statement: targetRowWidth is the square root of the summed child area.
+    kind: output
+    status: automated
+    spec: true
+  - id: "017.3"
+    statement: A portal edge does not count in the undirected weight between
+      courtyard children.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.
+  - id: "017.4"
+    statement: An ordering tie between equal paths is broken by id.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.
+  - id: "017.5"
+    statement: A kept repack leaves a horizontal gap of 8 between the two buildings
+      on the same row.
+    kind: output
+    status: automated
+    spec: true
+  - id: "017.6"
+    statement: A row width adds 8 for each gap between children.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.

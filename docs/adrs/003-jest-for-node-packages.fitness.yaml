@@ -1,0 +1,40 @@
+adr: "003"
+decisionHash: sha256:8a0ccabc0fcac88942c13c832b25e96854d3d4a9b54c7144b851732f2af41968
+checksHash: sha256:e734ce8d241f652b42e2036efc970de41d52f1b43bf1910a5c0860a50f4302d1
+claims:
+  - id: "003.1"
+    statement: Each of model, parser-typescript, compose, layout, and analyze has
+      `targets.test.options.command` in `packages/<name>/project.json` that runs
+      Jest with `--config jest.config.cjs`.
+    kind: config
+    status: automated
+    check: nodePackagesHaveJestConfig
+  - id: "003.2"
+    statement: jest.preset.cjs sets testEnvironment to node, includes .ts in
+      extensionsToTreatAsEsm, and points ts-jest at the package
+      tsconfig.spec.json.
+    kind: config
+    status: none
+    reason: Not automated yet.
+  - id: "003.3"
+    statement: Tests are *.spec.ts files beside the source they test.
+    kind: config
+    status: none
+    reason: Not automated yet.
+  - id: "003.4"
+    statement: packages/analyze/jest.config.cjs maps @sw3d/compose, @sw3d/layout,
+      and @sw3d/parser-typescript to those packages' src/index.ts.
+    kind: config
+    status: none
+    reason: Not automated yet.
+  - id: "003.5"
+    statement: "@sw3d/viewer does not use jest.preset.cjs."
+    kind: config
+    status: none
+    reason: Not automated yet.
+  - id: "003.6"
+    statement: Jest 29.7.0, ts-jest 29.4.14, and @types/jest 29.5.14 are root
+      devDependencies.
+    kind: config
+    status: none
+    reason: Not automated yet.

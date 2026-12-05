@@ -1,0 +1,13 @@
+---
+description: Require adr-fitness declared-changes blocks in implementation plans
+globs: docs/superpowers/plans/**/*.md
+alwaysApply: false
+---
+
+When writing or editing an implementation plan under this repo, include exactly one fenced block with info string `adr-fitness`. Use `changes: none` when the plan does not change structure. `adr-fitness plan` exits 1 if the block is missing. The review-plan skill runs `plan` on every plan, so a missing fence is reviewed.
+
+Plans live under `docs/superpowers/plans/`. That directory is gitignored. This rule still applies when writing or editing a plan there.
+
+```adr-fitness
+changes: none
+```

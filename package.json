@@ -9,7 +9,8 @@
     "packages/*"
   ],
   "scripts": {
-    "test-all": "nx run-many -t test",
+    "fitness": "nx run adr-fitness:check",
+    "test-all": "nx run-many -t test && nx run adr-fitness:check",
     "test-coverage": "nx run-many -t test -p model,parser-typescript,compose,layout,analyze,viewer -- --coverage",
     "coverage": "nx run-many -t test -p model,parser-typescript,compose,layout,analyze,viewer --outputStyle=stream --skip-nx-cache -- --coverage"
   },

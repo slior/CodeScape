@@ -1,0 +1,27 @@
+adr: "023"
+decisionHash: sha256:e8f6e9a1a93822cccda2a630a61dc352d63f6588ed2d7fdb0402053a0aaddd7e
+claims:
+  - id: "023.1"
+    statement: publishSnapshot installs world.json, then index.html, then assets,
+      and journals each rename before the next begins.
+    kind: cli
+    status: none
+    reason: No existing test proves this yet.
+  - id: "023.2"
+    statement: When an install of world.json, index.html, or assets throws, the
+      previous bytes of those three entries are restored and the staging
+      directory is removed.
+    kind: cli
+    status: automated
+    spec: true
+  - id: "023.4"
+    statement: Rollback walks the journal from newest to oldest.
+    kind: cli
+    status: none
+    reason: No existing test proves this yet.
+  - id: "023.3"
+    statement: If no free transaction id is found, publishSnapshot deletes the
+      staging directory and exits non-zero without changing --out.
+    kind: cli
+    status: none
+    reason: No existing test proves this yet.

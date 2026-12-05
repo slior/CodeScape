@@ -5,8 +5,9 @@ description: >-
   consistency against the actual codebase. Checks that code and architecture
   assumptions hold, that design and implementation are consistent, that test
   coverage is complete, that a cleanup step and full test-suite run are
-  included, and that any architectural changes are justified. Writes a
-  severity-sorted markdown issue list to the given output file.
+  included, and that any architectural changes are justified. Runs
+  `adr-fitness plan` on every plan and folds that report into the same
+  severity-sorted issue list. Writes that list to the given output file.
   Use when asked to review a plan, audit an implementation plan, check a plan
   for issues, or when the user provides a plan file path and an output path.
 ---
@@ -22,7 +23,7 @@ Both are **mandatory**. If either is missing, ask before proceeding.
 
 | Input | Description |
 |-------|-------------|
-| **Plan file path** | Path to the plan to review (e.g. `docs/plans/2026-06-11-my-feature.md`) |
+| **Plan file path** | Path to the plan to review (e.g. `docs/superpowers/plans/2026-06-11-my-feature.md`) |
 | **Output file path** | Where to write the findings (e.g. `tmp/reviews/review1.md`) |
 
 ## Quick checklist
@@ -33,7 +34,7 @@ Copy and track:
 Review plan
 - [ ] Step 1: Read the plan end-to-end
 - [ ] Step 2: Read every source file the plan references
-- [ ] Step 3: Run all 8 checks
+- [ ] Step 3: Run checks A–I
 - [ ] Step 4: Write severity-sorted output
 ```
 
@@ -65,7 +66,7 @@ Read files before drawing conclusions. Do not rely on the plan's description of 
 
 ## Step 3 — Run all checks
 
-Work through each check below in order. Collect every issue as you go.
+Work through each check below in order. Collect every issue as you go. Check I runs for every plan, including one whose prose changes no structure and one that should say `changes: none`.
 
 ### Check A — Architecture assumptions
 
@@ -139,6 +140,55 @@ After the plan's changes, some symbols will no longer be used. Check:
 - Does the plan run **the full monorepo test suite** (not just the package under development) at least once, to catch cross-package regressions?  
   Example: `cd packages/cli && npm test` runs only CLI tests. `npm test` from the repo root also runs `packages/core` tests. If the plan never runs the latter, cross-package breaks go undetected.
 
+### Check I — adr-fitness declared changes
+
+Run this check on every plan. Do not skip it because the prose looks non-structural, and do not skip it when the plan should say `changes: none`.
+
+From the repository root, if `tools/adr-fitness/dist/bin.js` is missing, build it first with `npx nx build adr-fitness`. That build does not depend on whether the prose looks structural. If the build fails, record one HIGH issue that quotes the build output. Do not run the plan command, do not invent a JSON report, and do not run the advisory prompt.
+
+When `tools/adr-fitness/dist/bin.js` is present, run this from the repository root. `<planPath>` is the plan file path. Capture the exit code, stdout, and stderr.
+
+```bash
+node tools/adr-fitness/dist/bin.js plan <planPath>
+```
+
+On exit 0 or 1 the command prints a JSON report. On exit 2 it prints a plain-text line and no JSON. `runPlan` returns JSON only for exit 0 and 1. Exit 2 text is a single plain-text line: `invalid adr-fitness.config.json` (or `cannot read adr-fitness.config.json`) from `loadConfig`, `cannot read …` from a missing plan or from `loadProject` (adr dir, ADR markdown, or sidecar), or `buildModel`'s error.
+
+Do not call `loadLlmPromptTemplate`. It is not a CLI. It only `readFileSync`s the prompt next to its own module.
+
+The JSON report is an input to the Step 4 write-up. Do not emit the JSON as the review, and do not add an appendix. Exit 0 is not itself "No issues found": checks A–H can still find issues, and the advisory pass can still add MEDIUM issues.
+
+#### When stdout is the JSON report (exit 0 or 1)
+
+This mapping applies only on this path.
+
+These become numbered HIGH issues. Quote the message. On a meta failure also quote `rule`. On a claim also quote `id`.
+
+- Every string in `blockErrors`
+- Every string in `entryErrors`
+- Every entry in `metaFailures`
+- Every claim with `status: "violation"`
+
+A missing fence is a HIGH `blockErrors` issue for every plan, not only a structural one. `runPlan` puts `missing adr-fitness declared-changes block` in `blockErrors` and returns exit 1 for any markdown that has no fence. A valid `changes: none` block is not a `blockErrors` issue.
+
+Claims with `status: "pass"` are not issues.
+
+A claim with `status: "not-covered"` is not an issue by itself. Those claims go through the advisory prompt below.
+
+Read the advisory prompt from `tools/adr-fitness/dist/llm-prompt.md` after the build (postbuild copies it) or from `tools/adr-fitness/src/llm-prompt.md`. Follow that file only when stdout is the JSON report. Its inputs are:
+
+1. The plan markdown.
+2. The JSON report.
+3. For each `not-covered` claim: its id, its statement, and the ADR Decision section.
+
+Take each statement from the claim with that id in the ADR sidecar. Sidecars are the `NNN-slug.fitness.yaml` files beside ADR markdown under `adrDir` (`docs/adrs` unless `adr-fitness.config.json` sets `adrDir`), the markdown name with `.md` replaced by `.fitness.yaml`. The ADR number is the claim id's prefix before the first `.` (`001.1` is ADR `001`); it equals that sidecar's `adr` field. Take the Decision section from that ADR's markdown: the body under the heading named by `decisionHeading` in `adr-fitness.config.json`, or `Decision` when that field is absent. Do not invent a statement or a decision that was not given.
+
+Follow the prompt's own output rules. Each `conflict` verdict and each omitted structural change becomes a numbered MEDIUM issue. `consistent` and `not-applicable` are not issues. This pass is advisory and does not change the engine's exit code. Run it even when the `not-covered` list is empty, so an omitted structural change is still reported. A valid `changes: none` block does not skip this pass.
+
+#### When the command exits 2, or stdout is not JSON
+
+Do not `JSON.parse` stdout. Write one numbered HIGH issue that quotes that text. When stdout is empty and the text is on stderr (the CLI usage line when the plan path is missing), quote the stderr line the same way. Skip the advisory prompt on this path. There is no JSON report and no `not-covered` list. The review file is still the severity sections from Step 4.
+
 ---
 
 ## Step 4 — Write the output
@@ -179,12 +229,16 @@ Issues are listed from highest to lowest severity.
 | **MEDIUM** | Produces wrong output, missing required test coverage, inconsistency between design and implementation, missing implementations, no cleanup pass |
 | **LOW** | Latent correctness bug, misleading instructions that could confuse an agent, redundant or incorrect test-management advice, incomplete monorepo test run |
 
-If a check finds no issues, do not create a section for it. If all checks pass, write: "No issues found."
+Check I does not use this table. `blockErrors`, `entryErrors`, `metaFailures`, claims with `status: "violation"`, a failed build, and a non-JSON command result are HIGH. Advisory `conflict` verdicts and omitted structural changes are MEDIUM.
+
+If a severity has no issues, omit that section. Check I issues use these same sections and the same `[H1]` / `[M1]` / `[L1]` numbering. Do not paste the adr-fitness JSON report into the file, and do not add an appendix in place of these sections.
+
+When checks A–H, the engine report, and the advisory pass produce no issues, the file is the single line `No issues found` and nothing else.
 
 ---
 
 ## Example invocation
 
-**User:** "Review the plan in `docs/plans/my-feature.md` and write findings to `tmp/reviews/review1.md`."
+**User:** "Review the plan in `docs/superpowers/plans/my-feature.md` and write findings to `tmp/reviews/review1.md`."
 
-**Agent:** Read skill → read plan → read referenced source files → run checks A–H → write `tmp/reviews/review1.md` → confirm.
+**Agent:** Read skill → read plan → read referenced source files → run checks A–I → write `tmp/reviews/review1.md` → confirm. The file is the single line `No issues found`, or `HIGH` / `MEDIUM` / `LOW` sections with numbered issues.

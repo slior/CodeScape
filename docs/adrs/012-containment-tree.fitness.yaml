@@ -1,0 +1,22 @@
+adr: "012"
+decisionHash: sha256:56c047c2dad05472de51e295737e7c892f7821589236ec666af6a499f40af767
+claims:
+  - id: "012.1"
+    statement: compose builds one city node, one district per owning package,
+      buildings for folder chains, and boxes for files and symbols.
+    kind: output
+    status: automated
+    spec: true
+  - id: "012.2"
+    statement: A directory named src that is a direct child of a district is not a
+      node, and its children are parented to the district.
+    kind: output
+    status: automated
+    spec: true
+  - id: "012.3"
+    statement: When no graph file belongs to a package, compose throws
+      EmptySourceError with the message No included source files remain after
+      ignore and workspace ownership.
+    kind: output
+    status: automated
+    spec: true

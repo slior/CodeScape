@@ -1,0 +1,34 @@
+adr: "022"
+decisionHash: sha256:71e97f6ec8aa994b3886d375640330f456795d71770a20036a581896bb43687c
+checksHash: sha256:2d44b7b9f4340e17f1450bfc299f7ce634b9e6191e1a9de0e826b9d45aae39da
+claims:
+  - id: "022.1"
+    statement: "`packages/viewer/package.json` lists `vitest` in `devDependencies`
+      (or `dependencies`)."
+    kind: config
+    status: automated
+    check: viewerUsesVitest
+  - id: "022.2"
+    statement: Packages model, parser-typescript, compose, layout, analyze do not
+      list `vitest` in dependencies/devDependencies.
+    kind: config
+    status: automated
+    check: nodePackagesDoNotUseVitest
+  - id: "022.3"
+    statement: Viewer specs are *.spec.ts files beside the source, the same layout
+      as the Node packages.
+    kind: config
+    status: none
+    reason: Not automated yet.
+  - id: "022.4"
+    statement: The viewer test target runs Vitest through
+      packages/viewer/executors/test.cjs and the package vitest.config.ts.
+    kind: config
+    status: none
+    reason: Not automated yet.
+  - id: "022.5"
+    statement: The viewer does not use jest.preset.cjs, and @sw3d/analyze tests stay
+      on Jest.
+    kind: config
+    status: none
+    reason: Not automated yet.

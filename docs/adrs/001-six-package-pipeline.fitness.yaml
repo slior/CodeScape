@@ -1,0 +1,72 @@
+adr: "001"
+decisionHash: sha256:f69c2b53e615a64769d883b57e5a153cb0856ebf1e43c26783f65c8aba292376
+checksHash: sha256:044b68c5d60f67e03165037634bf7729497c1604b1b1ac703ecc08d9e2216a8f
+claims:
+  - id: "001.1"
+    statement: No module under `packages/model` imports another `@sw3d/*` package.
+    kind: structure
+    status: automated
+    check: modelImportsNoWorkspacePackage
+  - id: "001.2"
+    statement: No module under `packages/compose` or `packages/layout` imports
+      `node:fs` or `node:fs/promises`.
+    kind: structure
+    status: automated
+    check: pureStepsDoNotImportFs
+  - id: "001.3"
+    statement: No workspace package other than analyze lists a dependency on
+      `@sw3d/analyze`.
+    kind: structure
+    status: automated
+    check: nothingDependsOnAnalyze
+  - id: "001.4"
+    statement: Modules under `packages/viewer` do not import `@sw3d/parser-typescript`.
+    kind: structure
+    status: automated
+    check: viewerDoesNotImportParser
+  - id: "001.5"
+    statement: "`packages/parser-typescript` package.json dependencies include only
+      `@sw3d/model` among `@sw3d/*` (or no other `@sw3d/*`)."
+    kind: structure
+    status: automated
+    check: parserDependsOnModelOnly
+  - id: "001.6"
+    statement: "@sw3d/viewer reads world.json only and never imports a parser."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "001.7"
+    statement: "@sw3d/analyze depends on @sw3d/parser-typescript, @sw3d/compose, and
+      @sw3d/layout, and it does not import @sw3d/viewer source."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "001.8"
+    statement: The pipeline is the six packages @sw3d/model,
+      @sw3d/parser-typescript, @sw3d/compose, @sw3d/layout, @sw3d/analyze, and
+      @sw3d/viewer.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "001.9"
+    statement: "@sw3d/analyze is the only package that reads or writes the filesystem."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "001.10"
+    statement: "@sw3d/parser-typescript, @sw3d/compose, @sw3d/layout, and
+      @sw3d/viewer depend on @sw3d/model only."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "001.11"
+    statement: "@sw3d/parser-typescript never imports @sw3d/compose, @sw3d/layout,
+      or @sw3d/viewer."
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "001.12"
+    statement: No other workspace package imports @sw3d/analyze.
+    kind: structure
+    status: none
+    reason: Not automated yet.

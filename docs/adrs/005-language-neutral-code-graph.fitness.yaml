@@ -1,0 +1,16 @@
+adr: "005"
+decisionHash: sha256:784289e714dfabe031b504296e1733c3347fbc5fc624f0cfc56f70816286fbde
+claims:
+  - id: "005.1"
+    statement: The shared contract is a language-neutral code graph, and TypeScript
+      is the only SourceParser plugin in phase 1.
+    kind: judgment
+    status: llm
+    reason: Judgment claim left for an LLM review.
+  - id: "005.2"
+    statement: A SourceParser uses only ParseInput fields root, files,
+      includedPaths, and packages, and it does not rediscover packages or files
+      from the filesystem.
+    kind: judgment
+    status: llm
+    reason: Judgment claim left for an LLM review.

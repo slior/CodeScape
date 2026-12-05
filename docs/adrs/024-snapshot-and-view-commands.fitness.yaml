@@ -1,0 +1,21 @@
+adr: "024"
+decisionHash: sha256:7eae2cba751d983a2df24ca90a1d1a55544cb6cecfc60e81dfb509f394224f53
+claims:
+  - id: "024.1"
+    statement: The sw3d commands are snapshot and view, and any other command prints
+      usage and returns 1.
+    kind: cli
+    status: none
+    reason: No existing test proves this yet.
+  - id: "024.2"
+    statement: packages/analyze/src/bin.ts calls main and process.exit, and
+      packages/analyze/src/cli.ts does not call process.exit.
+    kind: cli
+    status: none
+    reason: No existing test proves this yet.
+  - id: "024.3"
+    statement: view requires a directory that contains index.html and world.json,
+      listens on 127.0.0.1, and does not modify that directory.
+    kind: cli
+    status: automated
+    spec: true

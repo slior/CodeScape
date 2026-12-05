@@ -1,0 +1,22 @@
+adr: "020"
+decisionHash: sha256:bf4cbe38c2351d34aa870aaddddbfb2155144abe1dd63b419cccdc1d33a8dfeb
+claims:
+  - id: "020.1"
+    statement: "The viewer draws one courtyard at a time: the current parent's
+      children, the edges whose parentId is that parent, and that parent's
+      portals."
+    kind: judgment
+    status: llm
+    reason: Judgment claim left for an LLM review.
+  - id: "020.2"
+    statement: If World version is not 1, the page shows a version message and draws
+      no scene.
+    kind: judgment
+    status: llm
+    reason: Judgment claim left for an LLM review.
+  - id: "020.3"
+    statement: enterTarget returns null for a box or a portal, so a box stays a leaf
+      and the camera remains in the parent courtyard.
+    kind: judgment
+    status: llm
+    reason: Judgment claim left for an LLM review.

@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["node"],
+    "paths": {
+      "adr-fitness": ["../../../tools/adr-fitness/src/adr-fitness.d.ts"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

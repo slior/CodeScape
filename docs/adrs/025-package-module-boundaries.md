@@ -79,14 +79,14 @@ Tests are `*.spec.ts` beside the source.
 - `src/types.ts` — constants and small types.
 - `src/helpers.ts` — world queries, version check, and walk math. No DOM and no Three.js. [020 - Draw one courtyard at a time](020-one-courtyard-viewer.md).
 - `src/scene.ts` — courtyard geometry and walkable cells. No Three.js. [020 - Draw one courtyard at a time](020-one-courtyard-viewer.md).
-- `src/main.ts` — startup, drawing, input, and the frame loop. The only file that imports Three.js or touches the DOM. [020 - Draw one courtyard at a time](020-one-courtyard-viewer.md) and [021 - Build the viewer with Vite and Three.js](021-vite-and-three.md).
+- `src/main.ts` — startup, drawing, input, and the frame loop. The only file that runtime-imports Three.js, and the only file that touches the DOM. [020 - Draw one courtyard at a time](020-one-courtyard-viewer.md) and [021 - Build the viewer with Vite and Three.js](021-vite-and-three.md).
 - `index.html` — page shell.
 
 ## Consequences
 
 - A packing change stays in `pack.ts`. A routing change stays in `roads.ts`. The walk in `layout.ts` calls both and does not contain either algorithm.
 - Filesystem code stays in analyze. Moving a read into compose or the parser would break the dependency rule in [001 - Split the pipeline into six packages](001-six-package-pipeline.md).
-- Three.js stays in `main.ts`. Moving a mesh into `scene.ts` would make the pure tests start a renderer, which [021 - Build the viewer with Vite and Three.js](021-vite-and-three.md) avoids.
+- Runtime imports of Three.js stay in `main.ts`. A type-only import of Three.js in `types.ts` is allowed. Moving a mesh into `scene.ts` would make the pure tests start a renderer, which [021 - Build the viewer with Vite and Three.js](021-vite-and-three.md) avoids.
 - `index.ts` is the only import path other packages use. A new public function is exported there or it is not public. A public export that nothing calls is removed.
 - The viewer index exports nothing on purpose. Analyze copies `dist`. An import of `@sw3d/viewer` from analyze would couple the CLI to source the snapshot does not run.
 - Compose keeps tree, roads, and mass in one file. Splitting it is optional. The other packages are already split because their steps are called in a fixed order and tested apart.

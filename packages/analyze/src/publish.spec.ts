@@ -60,7 +60,7 @@ describe("publishSnapshot", () => {
     expect(existsSync(dirs.staging)).toBe(false);
   });
 
-  it.each(ENTRIES)("restores previous bytes after a failure installing %s", (entry: Entry) => {
+  it.each(ENTRIES)("[023.2] restores previous bytes after a failure installing %s", (entry: Entry) => {
     const dirs = setup("replace");
     roots.push(dirs.root);
     writeFileSync(path.join(dirs.out, "assets.sw3d-bak"), "unrelated-bak");

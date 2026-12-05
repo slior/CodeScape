@@ -1,0 +1,34 @@
+adr: "015"
+decisionHash: sha256:31a6be248b03a5f48051dd036cfde0d93e352c2ebee5c3927c2fc55d54d44644
+claims:
+  - id: "015.1"
+    statement: serializeWorld in packages/model/src/serialize.ts is the only writer
+      of canonical world.json text.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.
+  - id: "015.2"
+    statement: serializeWorld returns UTF-8 JSON with LF line endings, a two-space
+      indent, exactly one trailing LF, and no BOM.
+    kind: output
+    status: automated
+    spec: true
+  - id: "015.3"
+    statement: World keys are written in the order version, name, nodes, edges, and
+      warnings, and a key whose value is absent is omitted.
+    kind: output
+    status: automated
+    spec: true
+  - id: "015.4"
+    statement: serializeWorld orders the sample nodes by path, the sample warnings
+      by path then message, and edges by parentId, from, to, then kind, with
+      parentId U+E000 before U+10000.
+    kind: output
+    status: automated
+    spec: true
+  - id: "015.5"
+    statement: serializeWorld sorts nodes by path then id, and sorts nodes, edges,
+      and warnings in UTF-8 byte order.
+    kind: output
+    status: none
+    reason: No existing test proves this yet.

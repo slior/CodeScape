@@ -80,7 +80,7 @@ function sample(): World {
 }
 
 describe("serializeWorld", () => {
-  it("writes canonical bytes with rounded coordinates and sorted nodes", () => {
+  it("[015.2] [015.3] [015.4] writes canonical bytes with rounded coordinates and sorted nodes", () => {
     const text = serializeWorld(sample());
     expect(text).toBe(expected);
     expect(text.endsWith("\n")).toBe(true);
@@ -88,7 +88,7 @@ describe("serializeWorld", () => {
     expect(serializeWorld(sample())).toBe(text);
   });
 
-  it("omits absent optional keys and sorts warnings", () => {
+  it("[015.3] [015.4] omits absent optional keys and sorts warnings", () => {
     const world = sample();
     world.warnings = [
       { path: "b.ts", message: "b" },
@@ -131,7 +131,7 @@ describe("serializeWorld", () => {
     }`);
   });
 
-  it("sorts edges by parentId, from, to, and kind using UTF-8 bytes", () => {
+  it("[015.4] sorts edges by parentId, from, to, and kind using UTF-8 bytes", () => {
     const world = sample();
     const edge = (
       id: string,

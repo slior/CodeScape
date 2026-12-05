@@ -1,0 +1,42 @@
+adr: "021"
+decisionHash: sha256:e6a97a6faed5e4a1857969913e5de58ad3cccf76064e070caceb554bbd6ee185
+checksHash: sha256:b830c61299dedf840c8f822e6fdf761b3558c4488f8f56e52decb050a0cce425
+claims:
+  - id: "021.1"
+    statement: 'Among modules under `packages/viewer/src`, only
+      `packages/viewer/src/main.ts` runtime-imports the external package `three`
+      (`typeOnly: "exclude"` — type-only imports do not count).'
+    kind: structure
+    status: automated
+    check: onlyMainImportsThree
+  - id: "021.2"
+    statement: "`packages/viewer/src/scene.ts` and `packages/viewer/src/helpers.ts`
+      do not import `three`."
+    kind: structure
+    status: automated
+    check: sceneAndHelpersAvoidThree
+  - id: "021.3"
+    statement: packages/viewer/src/scene.ts does not import three, and
+      packages/viewer/src/helpers.ts does not import three or touch the DOM.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "021.4"
+    statement: packages/viewer/src/index.ts exports nothing, and other packages do
+      not import the viewer source.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "021.5"
+    statement: The viewer is a Vite app, vite.config.ts sets base to ./, and the Nx
+      build target is vite build rather than tsc.
+    kind: structure
+    status: none
+    reason: Not automated yet.
+  - id: "021.6"
+    statement: packages/viewer/src/main.ts is the only module that runtime-imports
+      three and the only module that touches the DOM. Type-only imports of three
+      do not count as runtime imports.
+    kind: structure
+    status: none
+    reason: Not automated yet.
