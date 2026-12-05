@@ -1,6 +1,6 @@
 adr: "003"
 decisionHash: sha256:8a0ccabc0fcac88942c13c832b25e96854d3d4a9b54c7144b851732f2af41968
-checksHash: sha256:e734ce8d241f652b42e2036efc970de41d52f1b43bf1910a5c0860a50f4302d1
+checksHash: sha256:d0000c261d52293d9c38f4811de6b25899c07e13747d702738bb5fff86636b07
 claims:
   - id: "003.1"
     statement: Each of model, parser-typescript, compose, layout, and analyze has
@@ -15,26 +15,30 @@ claims:
       tsconfig.spec.json.
     kind: config
     status: none
-    reason: Not automated yet.
+    reason: Not automated yet. jest.preset.cjs is not JSON or TypeScript source, so
+      it is not in the repo model.
   - id: "003.3"
     statement: Tests are *.spec.ts files beside the source they test.
     kind: config
     status: none
-    reason: Not automated yet.
+    reason: Not automated yet. Test files are scanned for claim tags but are not
+      exposed to check functions.
   - id: "003.4"
     statement: packages/analyze/jest.config.cjs maps @sw3d/compose, @sw3d/layout,
       and @sw3d/parser-typescript to those packages' src/index.ts.
     kind: config
     status: none
-    reason: Not automated yet.
+    reason: Not automated yet. packages/analyze/jest.config.cjs is not JSON or
+      TypeScript source, so it is not in the repo model.
   - id: "003.5"
-    statement: "@sw3d/viewer does not use jest.preset.cjs."
+    statement: The viewer's Nx test target runs the @sw3d/viewer:test executor, not
+      Jest, and @sw3d/viewer lists no jest, ts-jest, or @types/jest dependency.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: viewerTestTargetIsNotJest
   - id: "003.6"
     statement: Jest 29.7.0, ts-jest 29.4.14, and @types/jest 29.5.14 are root
       devDependencies.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: rootPinsJestTooling

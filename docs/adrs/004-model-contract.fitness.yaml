@@ -1,6 +1,6 @@
 adr: "004"
 decisionHash: sha256:42adc05444f915d19b687014a7ee1207345491f28c2053f6619decdd8a57cd24
-checksHash: sha256:81b53d1207605cfcb71b2383353efee2c46dcdf71c2cde922300589bfffb896c
+checksHash: sha256:949b77fce1b9827bcfc628a145886d81c851554a0bb4cfe28407b7c105bc28c2
 claims:
   - id: "004.1"
     statement: "`@sw3d/model` package.json has no `dependencies` or
@@ -14,25 +14,27 @@ claims:
     status: automated
     check: modelDoesNotImportFs
   - id: "004.3"
-    statement: packages/model/src/types.ts holds interfaces only and has no behavior.
+    statement: packages/model/src/types.ts has no top-level expression or other
+      statements, and every import or re-export of it in the repo is type-only,
+      so no runtime value from it is used.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: typesModuleIsTypeOnly
   - id: "004.4"
-    statement: packages/model/src/serialize.ts holds serializeWorld, the only writer
-      of canonical world.json text.
+    statement: packages/model/src/serialize.ts defines serializeWorld, and no other
+      module defines an export named serializeWorld (re-exports aside).
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: serializeWorldLivesInSerialize
   - id: "004.5"
-    statement: "@sw3d/model has no dependencies and no devDependencies, and it does
-      no file I/O."
+    statement: "@sw3d/model has no dependencies and no devDependencies, and no
+      module under packages/model imports node:fs or node:fs/promises."
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: modelHasNoDependenciesAndNoFsImports
   - id: "004.6"
     statement: packages/model/src/index.ts re-exports src/types.ts, src/ids.ts, and
       src/serialize.ts and defines nothing of its own.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: modelIndexReexportsThreeModules
