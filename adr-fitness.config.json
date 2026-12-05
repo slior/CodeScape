@@ -11,7 +11,8 @@
     "nx.json",
     "packages/*/package.json",
     "packages/*/tsconfig*.json",
-    "packages/*/project.json"
+    "packages/*/project.json",
+    "tools/*/project.json"
   ],
   "testGlobs": ["packages/*/src/**/*.spec.ts"]
 }

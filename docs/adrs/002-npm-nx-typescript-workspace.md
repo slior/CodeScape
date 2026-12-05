@@ -4,6 +4,8 @@
 
 Accepted on 2026-10-09.
 
+Updated on 2026-12-05: the Decision names the `adr-fitness` tool project beside the six pipeline projects.
+
 Depends on [001 - Split the pipeline into six packages](001-six-package-pipeline.md).
 
 The strict TypeScript settings and the NodeNext versus bundler split are recorded here because later records depend on them. There is no separate ADR for them.
@@ -18,7 +20,7 @@ The package manager is npm. Node.js 18 or newer is required in the `engines` fie
 
 The root package is named `sw3d`. It is private, version `0.0.0`. The workspaces glob is `packages/*`.
 
-Nx is 21.6.8. The projects are `model`, `parser-typescript`, `compose`, `layout`, `analyze`, and `viewer`. Each `project.json` has targets `typecheck`, `lint`, `test`, and `build`.
+Nx is 21.6.8. The pipeline projects are `model`, `parser-typescript`, `compose`, `layout`, `analyze`, and `viewer`, one for each package under `packages/`. Each of their `project.json` files has targets `typecheck`, `lint`, `test`, and `build`. The workspace has one more Nx project, the `adr-fitness` tool in `tools/adr-fitness`. It is not an npm workspace package and not part of the pipeline. Its `project.json` has the same four targets and a `check` target.
 
 `build` uses `dependsOn` `^build`, so a package builds after the packages it depends on. The `analyze` `build` and `test` targets also depend on `viewer:build`.
 

@@ -1,6 +1,6 @@
 adr: "002"
-decisionHash: sha256:fe1928193ee6bdfec088ada2fcae5899f9738fd447707dd4f6f5807fb32f6581
-checksHash: sha256:22044156ca2c7761d9b1ed8eda07430ada6ba582a20c14935a4d9b99eded2f1e
+decisionHash: sha256:ca9295ff3b7e5137ac3a67e35c9fda78ab86c549311980e082b489bbd3519149
+checksHash: sha256:92588a7468608deb0dce9bb2d21f35d181608cce4f0cf7ae53741d20ccd0fe9b
 claims:
   - id: "002.1"
     statement: Root `package.json` `engines.node` is a string that requires Node 18
@@ -17,46 +17,60 @@ claims:
     statement: The build target uses dependsOn ^build, and the analyze build and
       test targets also depend on viewer:build.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: buildDependsOnUpstreamAndViewer
   - id: "002.4"
-    statement: TypeScript is 5.9.3 and ESLint is 9.32.0 with typescript-eslint,
-      using the flat config eslint.config.mjs.
+    statement: The root package.json pins typescript 5.9.3 and eslint 9.32.0 and
+      lists typescript-eslint, and no workspace package lists another version of
+      typescript or eslint.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: pinnedTypeScriptAndEslint
   - id: "002.5"
     statement: tsconfig.base.json sets target ES2022, strict,
       noUncheckedIndexedAccess, exactOptionalPropertyTypes, isolatedModules,
       esModuleInterop, skipLibCheck, forceConsistentCasingInFileNames,
       declaration, and sourceMap.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: baseTsconfigSettings
   - id: "002.6"
     statement: Libraries and @sw3d/analyze set module and moduleResolution to
       NodeNext and package.json type to module, while @sw3d/viewer uses
       moduleResolution bundler.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: moduleSettingsPerPackage
   - id: "002.7"
     statement: Workspace package dependency versions are *, and the Nx cache is on
       for typecheck, lint, test, and build with defaultBase main.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: workspaceStarVersionsAndNxCache
   - id: "002.8"
     statement: The root package.json names the package sw3d, is private at version
       0.0.0, requires Node.js 18 or newer in engines, and sets workspaces to
       packages/*.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: rootPackageIdentity
   - id: "002.9"
-    statement: Nx is 21.6.8, the projects are model, parser-typescript, compose,
-      layout, analyze, and viewer, and each project.json has targets typecheck,
-      lint, test, and build.
+    statement: Nx is 21.6.8, the pipeline Nx projects, one for each package under
+      packages/, are model, parser-typescript, compose, layout, analyze, and
+      viewer, and each of their project.json files has targets typecheck, lint,
+      test, and build.
+    kind: config
+    status: automated
+    check: nxVersionProjectsAndTargets
+  - id: "002.10"
+    statement: ESLint uses the flat config eslint.config.mjs.
     kind: config
     status: none
-    reason: Not automated yet.
+    reason: Not automated yet. eslint.config.mjs is not JSON, so it is not in the
+      repo model.
+  - id: "002.11"
+    statement: tools/adr-fitness/project.json defines the Nx project adr-fitness
+      with targets typecheck, lint, test, build, and check.
+    kind: config
+    status: automated
+    check: adrFitnessToolProject
