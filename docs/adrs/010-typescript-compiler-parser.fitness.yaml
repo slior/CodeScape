@@ -1,6 +1,6 @@
 adr: "010"
 decisionHash: sha256:5b71e0b131fd5991ca9e4f368eb7252ba2d76302ce5c70e9c8410a1075c4fccf
-checksHash: sha256:68ebc441b1c60670e24f4e4e3c17de4f56d4961631c706f650d509f3749739dd
+checksHash: sha256:7a13014ee16b2f8a824cf95ed0d65ee2f8f6105961b47574874b321f3bb3a10e
 claims:
   - id: "010.1"
     statement: No module under `packages/parser-typescript` imports `node:fs` or

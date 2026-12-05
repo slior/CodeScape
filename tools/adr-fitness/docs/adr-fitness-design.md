@@ -647,7 +647,8 @@ Turns a specifier into an `ImportTarget`.
 | Function | Responsibility |
 | --- | --- |
 | `governingTsconfigPath` | Walks from the importing file toward the root and returns the nearest `tsconfig.json` that is in the model. |
-| `resolveImportTarget` | Calls `ts.resolveModuleName` with that config's `compilerOptions`, or the default options when no config governs the file. A resolved path that is in the module set becomes `{ kind: "module" }`. A `.js` specifier that lands on `.ts` or `.tsx` counts only when `module` and `moduleResolution` are both `Node16` or both `NodeNext`. A Node builtin becomes `{ kind: "external" }` with a `node:` name. Any other bare specifier becomes `{ kind: "external" }` named by its package. Anything left is `{ kind: "unresolved" }`. |
+| `effectiveTsconfig` | Starts from the governing `tsconfig.json`. When that config is solution-style (non-empty `references`, `files: []`, and no `include`), follows its references in order, depth first, and returns the first referenced config in the model whose `files`, `include`, and `exclude` cover the module (`tsconfigCoversModule`). A reference that names a directory means that directory's `tsconfig.json`. When no reference covers the module, the governing config is used. |
+| `resolveImportTarget` | Calls `ts.resolveModuleName` with the `compilerOptions` of `effectiveTsconfig`, or the default options when no config governs the file. A resolved path that is in the module set becomes `{ kind: "module" }`. A `.js` specifier that lands on `.ts` or `.tsx` counts only when `module` and `moduleResolution` are both `Node16` or both `NodeNext`, or when `moduleResolution` is `Bundler`. A Node builtin becomes `{ kind: "external" }` with a `node:` name. Any other bare specifier becomes `{ kind: "external" }` named by its package. Anything left is `{ kind: "unresolved" }`. |
 
 ### `model.ts`
 

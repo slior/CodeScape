@@ -2,7 +2,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseConfigFiles } from "./configs.js";
 import { IMPORT_TARGET_KIND, type ImportTarget, type ModelConfig } from "./model.js";
-import { governingTsconfigPath, resolveImportTarget } from "./resolve.js";
+import {
+  effectiveTsconfig,
+  governingTsconfigPath,
+  isSolutionTsconfig,
+  resolveImportTarget,
+  tsconfigCoversModule,
+} from "./resolve.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "model-tsconfig");
 
@@ -154,6 +160,96 @@ describe("resolveImportTarget", () => {
     expect(resolve("src/app.ts", "./util.js", configs, new Set(["src/app.ts", "src/util.ts"]))).toEqual({
       kind: IMPORT_TARGET_KIND.MODULE,
       path: "src/util.ts",
+    });
+  });
+});
+
+describe("solution-style tsconfig and Bundler resolution", () => {
+  const solutionRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "model-solution");
+  const solutionModules = new Set([
+    "src/app.ts",
+    "src/app.spec.ts",
+    "src/util.ts",
+    "web/src/main.ts",
+    "web/src/helpers.ts",
+    "scripts/a.ts",
+    "scripts/b.ts",
+  ]);
+  const solutionConfigs = (() => {
+    const { configs, error } = parseConfigFiles(
+      solutionRoot,
+      ["tsconfig.json", "tsconfig.lib.json", "tsconfig.spec.json", "web/tsconfig.json"].map((rel) =>
+        join(solutionRoot, rel),
+      ),
+    );
+    if (error !== undefined) throw new Error(error);
+    return configs;
+  })();
+
+  function configAt(path: string): ModelConfig {
+    const found = solutionConfigs.find((c) => c.path === path);
+    if (found === undefined) throw new Error(`no config ${path}`);
+    return found;
+  }
+
+  function resolveIn(fromModule: string, specifier: string, configs: readonly ModelConfig[] = solutionConfigs): ImportTarget {
+    return resolveImportTarget({
+      root: solutionRoot,
+      fromModule,
+      specifier,
+      modules: solutionModules,
+      configs,
+    });
+  }
+
+  it("recognizes a references-only tsconfig as solution-style", () => {
+    expect(isSolutionTsconfig(configAt("tsconfig.json").raw)).toBe(true);
+    expect(isSolutionTsconfig(configAt("tsconfig.lib.json").raw)).toBe(false);
+    expect(isSolutionTsconfig({ references: [{ path: "./a" }], include: ["src"], files: [] })).toBe(false);
+    expect(isSolutionTsconfig({ references: [], files: [] })).toBe(false);
+  });
+
+  it("matches include, exclude, and a bare directory include the way tsc does", () => {
+    expect(tsconfigCoversModule(configAt("tsconfig.lib.json"), "src/app.ts")).toBe(true);
+    expect(tsconfigCoversModule(configAt("tsconfig.lib.json"), "src/app.spec.ts")).toBe(false);
+    expect(tsconfigCoversModule(configAt("tsconfig.spec.json"), "src/app.spec.ts")).toBe(true);
+    expect(tsconfigCoversModule(configAt("tsconfig.lib.json"), "scripts/a.ts")).toBe(false);
+    expect(tsconfigCoversModule(configAt("tsconfig.json"), "src/app.ts")).toBe(false);
+  });
+
+  it("follows references to the first config that covers the module", () => {
+    expect(effectiveTsconfig("src/app.ts", solutionConfigs)?.path).toBe("tsconfig.lib.json");
+    expect(effectiveTsconfig("src/app.spec.ts", solutionConfigs)?.path).toBe("tsconfig.spec.json");
+  });
+
+  it("keeps the nearer tsconfig.json over the referenced directory project", () => {
+    expect(effectiveTsconfig("web/src/main.ts", solutionConfigs)?.path).toBe("web/tsconfig.json");
+  });
+
+  it("falls back to the solution tsconfig when no reference covers the module", () => {
+    expect(effectiveTsconfig("scripts/a.ts", solutionConfigs)?.path).toBe("tsconfig.json");
+    expect(resolveIn("scripts/a.ts", "./b.js")).toEqual({ kind: IMPORT_TARGET_KIND.UNRESOLVED });
+  });
+
+  it("maps ./util.js to util.ts through the referenced NodeNext config", () => {
+    expect(resolveIn("src/app.ts", "./util.js")).toEqual({ kind: IMPORT_TARGET_KIND.MODULE, path: "src/util.ts" });
+    expect(resolveIn("src/app.spec.ts", "./util.js")).toEqual({
+      kind: IMPORT_TARGET_KIND.MODULE,
+      path: "src/util.ts",
+    });
+  });
+
+  it("leaves ./util.js unresolved when the referenced config is not in the model", () => {
+    const withoutLib = solutionConfigs.filter((c) => c.path !== "tsconfig.lib.json" && c.path !== "tsconfig.spec.json");
+    expect(resolveIn("src/app.ts", "./util.js", withoutLib)).toEqual({ kind: IMPORT_TARGET_KIND.UNRESOLVED });
+  });
+
+  it("maps ./helpers.js to helpers.ts under Bundler resolution", () => {
+    const web = configAt("web/tsconfig.json");
+    expect(web.compilerOptions?.moduleResolution).toBe(100);
+    expect(resolveIn("web/src/main.ts", "./helpers.js")).toEqual({
+      kind: IMPORT_TARGET_KIND.MODULE,
+      path: "web/src/helpers.ts",
     });
   });
 });
