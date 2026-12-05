@@ -2,21 +2,22 @@ adr: "014"
 decisionHash: sha256:6bbc94dbb4fea96aeaf79f5f3c2c74acf8d4192afa29667ecf1ea6cf9c250cdd
 claims:
   - id: "014.1"
-    statement: Y is up, +x is east, +z is north, and Pose.x and Pose.z are the
-      minimum corner of the footprint.
+    statement: The city footprint's minimum corner is the origin, Pose.x and Pose.z
+      are a footprint's minimum corner, and width and depth extend toward +x and
+      +z, so every child footprint lies inside its parent's footprint.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "014.2"
     statement: Every city, district, building, and box footprint has a minimum,
       width, and depth that are multiples of 2.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "014.3"
     statement: roundCoord, used by layout and by serializeWorld, throws if a
       coordinate is not finite, and otherwise rounds half away from zero to two
       decimal places.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true

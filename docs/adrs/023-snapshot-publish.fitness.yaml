@@ -3,10 +3,11 @@ decisionHash: sha256:e8f6e9a1a93822cccda2a630a61dc352d63f6588ed2d7fdb0402053a0aa
 claims:
   - id: "023.1"
     statement: publishSnapshot installs world.json, then index.html, then assets,
-      and journals each rename before the next begins.
+      and moves each existing entry to its backup just before installing that
+      entry.
     kind: cli
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "023.2"
     statement: When an install of world.json, index.html, or assets throws, the
       previous bytes of those three entries are restored and the staging
@@ -17,11 +18,11 @@ claims:
   - id: "023.4"
     statement: Rollback walks the journal from newest to oldest.
     kind: cli
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "023.3"
     statement: If no free transaction id is found, publishSnapshot deletes the
-      staging directory and exits non-zero without changing --out.
+      staging directory, throws, and does not change --out.
     kind: cli
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true

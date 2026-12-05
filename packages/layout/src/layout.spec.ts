@@ -150,7 +150,7 @@ describe("layout", () => {
     expect(layout(city)).toEqual(layout(city));
   });
 
-  test("[013.4] [016.1] [016.2] mass and poses are computed bottom-up", () => {
+  test("[016.4] [013.4] [016.1] [016.2] mass and poses are computed bottom-up", () => {
     const world = layout(nestedCity());
     expect(layout(nestedCity())).toEqual(world);
     const byId = new Map(world.nodes.map((node) => [node.id, node]));
@@ -225,6 +225,65 @@ describe("layout", () => {
       if (current === undefined || next === undefined) throw new Error("missing arc");
       const gap = index === arcs.length - 1 ? next + perimeter - current : next - current;
       expect(gap).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  test("[013.5] keeps compose's mass and sets courtyard height to max(8, 8 * sqrt(mass))", () => {
+    const box = (id: string, parentId: string): CityStructure["nodes"][number] => ({
+      id,
+      kind: "box",
+      name: id,
+      parentId,
+      path: `${parentId}/${id}`,
+      mass: 1,
+    });
+    const city: CityStructure = {
+      version: 1,
+      name: "demo",
+      nodes: [
+        { id: "city", kind: "city", name: "demo", parentId: null, path: "", mass: 4 },
+        { id: "d", kind: "district", name: "d", parentId: "city", path: "d", mass: 4 },
+        { id: "b3", kind: "building", name: "b3", parentId: "d", path: "d/b3", mass: 3 },
+        { id: "b1", kind: "building", name: "b1", parentId: "d", path: "d/b1", mass: 1 },
+        box("x", "b3"),
+        box("y", "b3"),
+        box("z", "b3"),
+        box("w", "b1"),
+      ],
+      edges: [],
+      warnings: [],
+    };
+    const world = layout(city);
+    const byId = new Map(world.nodes.map((node) => [node.id, node]));
+    for (const node of city.nodes) expect(byId.get(node.id)?.mass).toBe(node.mass);
+    expect(byId.get("b1")?.pose.height).toBe(8);
+    expect(byId.get("b3")?.pose.height).toBe(13.86);
+    expect(byId.get("d")?.pose.height).toBe(16);
+    expect(byId.get("city")?.pose.height).toBe(16);
+    expect(byId.get("w")?.pose.height).toBe(8);
+  });
+
+  test("[014.1] [014.2] footprints start at the origin, grow toward +x and +z, nest, and stay on the 2-unit grid", () => {
+    for (const world of [layout(flatCity()), layout(nestedCity())]) {
+      const byId = new Map(world.nodes.map((node) => [node.id, node]));
+      const root = world.nodes.find((node) => node.parentId === null);
+      expect(root?.pose.x).toBe(0);
+      expect(root?.pose.z).toBe(0);
+      for (const node of world.nodes) {
+        expect(node.pose.width).toBeGreaterThan(0);
+        expect(node.pose.depth).toBeGreaterThan(0);
+        const parent = node.parentId === null ? undefined : byId.get(node.parentId);
+        if (parent !== undefined) {
+          expect(node.pose.x).toBeGreaterThanOrEqual(parent.pose.x);
+          expect(node.pose.z).toBeGreaterThanOrEqual(parent.pose.z);
+          expect(node.pose.x + node.pose.width).toBeLessThanOrEqual(parent.pose.x + parent.pose.width);
+          expect(node.pose.z + node.pose.depth).toBeLessThanOrEqual(parent.pose.z + parent.pose.depth);
+        }
+        if (node.kind === "portal") continue;
+        for (const value of [node.pose.x, node.pose.z, node.pose.width, node.pose.depth]) {
+          expect(Math.abs(value % 2)).toBe(0);
+        }
+      }
     }
   });
 });

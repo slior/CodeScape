@@ -1,6 +1,6 @@
 adr: "021"
 decisionHash: sha256:e6a97a6faed5e4a1857969913e5de58ad3cccf76064e070caceb554bbd6ee185
-checksHash: sha256:b830c61299dedf840c8f822e6fdf761b3558c4488f8f56e52decb050a0cce425
+checksHash: sha256:0debd7174fc37bd8311a2e0a6ce110c5315b4dc80b70da106a654f1d82a3816c
 claims:
   - id: "021.1"
     statement: 'Among modules under `packages/viewer/src`, only
@@ -17,26 +17,28 @@ claims:
     check: sceneAndHelpersAvoidThree
   - id: "021.3"
     statement: packages/viewer/src/scene.ts does not import three, and
-      packages/viewer/src/helpers.ts does not import three or touch the DOM.
+      packages/viewer/src/helpers.ts does not import three or use any DOM global
+      or DOM member in a value position.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "021.4"
-    statement: packages/viewer/src/index.ts exports nothing, and other packages do
-      not import the viewer source.
+    statement: packages/viewer/src/index.ts exports nothing, and no module outside
+      packages/viewer imports viewer source or @sw3d/viewer.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: viewerSourceIsPrivate
   - id: "021.5"
     statement: The viewer is a Vite app, vite.config.ts sets base to ./, and the Nx
-      build target is vite build rather than tsc.
+      build target runs vite build rather than tsc.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "021.6"
-    statement: packages/viewer/src/main.ts is the only module that runtime-imports
-      three and the only module that touches the DOM. Type-only imports of three
-      do not count as runtime imports.
+    statement: packages/viewer/src/main.ts is the only viewer module that
+      runtime-imports three and the only one that uses DOM globals or DOM
+      members in a value position. Type-only imports of three and DOM types in
+      type positions do not count.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true

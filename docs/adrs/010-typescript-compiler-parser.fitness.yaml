@@ -1,6 +1,6 @@
 adr: "010"
 decisionHash: sha256:5b71e0b131fd5991ca9e4f368eb7252ba2d76302ce5c70e9c8410a1075c4fccf
-checksHash: sha256:7a13014ee16b2f8a824cf95ed0d65ee2f8f6105961b47574874b321f3bb3a10e
+checksHash: sha256:0d89d67763f31d755b4992279e3c82fb45716e00cdd736d0a4af22ed6d7dad59
 claims:
   - id: "010.1"
     statement: No module under `packages/parser-typescript` imports `node:fs` or
@@ -12,17 +12,17 @@ claims:
     statement: packages/parser-typescript/src/parse-file.ts builds an in-memory
       CompilerHost and calls ts.createProgram on that one file.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "010.3"
     statement: That program does not apply the project tsconfig, and its compiler
       options are target Latest and module NodeNext.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "010.4"
     statement: createTypeScriptParser returns a SourceParser whose id is typescript,
       and parse walks the text in ParseInput without reading the disk.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true

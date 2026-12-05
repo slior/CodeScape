@@ -3,6 +3,7 @@ import {
   markersClear,
   placePortals,
   pointOnRim,
+  rimOf,
   roundCoord,
 } from "./portals.js";
 
@@ -116,5 +117,45 @@ describe("portals", () => {
 
   test("roundCoord normalizes a negative near-zero to zero", () => {
     expect(roundCoord(-0.001)).toBe(0);
+  });
+
+  test("[014.3] roundCoord rounds half away from zero to two places and rejects non-finite values", () => {
+    expect(roundCoord(1.225)).toBe(1.23);
+    expect(roundCoord(-1.225)).toBe(-1.23);
+    expect(roundCoord(0.125)).toBe(0.13);
+    expect(roundCoord(-0.125)).toBe(-0.13);
+    expect(roundCoord(-2.5)).toBe(-2.5);
+    expect(roundCoord(2.344)).toBe(2.34);
+    expect(roundCoord(7)).toBe(7);
+    expect(Object.is(roundCoord(-0.004), 0)).toBe(true);
+    expect(() => roundCoord(Number.NaN)).toThrow("coordinate is not finite");
+    expect(() => roundCoord(Number.POSITIVE_INFINITY)).toThrow("coordinate is not finite");
+  });
+
+  test("[018.5] placePortals seats every marker on the rim centerline", () => {
+    const cases = [
+      { width: 10, depth: 10, count: 7 },
+      { width: 40, depth: 12, count: 3 },
+      { width: 6, depth: 30, count: 12 },
+    ];
+    for (const { width, depth, count } of cases) {
+      const portals = Array.from({ length: count }, (_, index) => ({ id: `p${index}`, name: `n${index}`, from: ["child"] }));
+      const placed = placePortals(width, depth, [{ id: "child", x: width / 4, z: depth / 3 }], portals);
+      const rim = rimOf(width, depth, placed.padding);
+      for (const portal of placed.portals) {
+        const onX = (portal.centerX === rim.minX || portal.centerX === rim.maxX) && portal.centerZ >= rim.minZ && portal.centerZ <= rim.maxZ;
+        const onZ = (portal.centerZ === rim.minZ || portal.centerZ === rim.maxZ) && portal.centerX >= rim.minX && portal.centerX <= rim.maxX;
+        expect({ portal: portal.id, onRim: onX || onZ }).toEqual({ portal: portal.id, onRim: true });
+      }
+    }
+  });
+
+  test("[018.6] separation g starts at 12", () => {
+    const placed = placePortals(100, 100, [], [
+      { id: "pa", name: "a", from: [] },
+      { id: "pb", name: "b", from: [] },
+    ]);
+    expect(placed.separation).toBe(12);
+    expect(placed.portals.map((portal) => portal.arc)).toEqual([0, 12]);
   });
 });

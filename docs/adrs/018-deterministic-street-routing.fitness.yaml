@@ -9,28 +9,31 @@ claims:
     status: automated
     spec: true
   - id: "018.4"
-    statement: Portal markers are seated before any portal path is searched.
+    statement: In layout, a courtyard's placePortals call comes before any
+      routePortal call, and each routePortal call gets a marker that
+      placePortals seated.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "018.2"
-    statement: routeRoad and routePortal search 2-by-2 walkable cells with A*, and
-      neighbor expansion order is north, east, south, west.
+    statement: routeRoad returns a shortest path of 2-unit steps between 2-by-2 cell
+      centers, and ties between equal-length paths follow the north, east,
+      south, west neighbor order.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "018.3"
     statement: An unreachable goal throws Error('no street path').
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "018.5"
     statement: placePortals seats portal markers on the rim centerline.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "018.6"
     statement: Separation g starts at 12.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true

@@ -6,18 +6,18 @@ claims:
       relative specifier, then a bare specifier, and the first matching rule
       wins with no filesystem resolver.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "011.2"
     statement: A workspace or relative specifier that maps to a path in
       includedPaths is internal, and any other such specifier is dropped with no
       road and no portal.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "011.3"
     statement: A bare specifier is external whether or not it would resolve on disk,
       and no warning is written for it.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true

@@ -2,11 +2,11 @@ adr: "015"
 decisionHash: sha256:31a6be248b03a5f48051dd036cfde0d93e352c2ebee5c3927c2fc55d54d44644
 claims:
   - id: "015.1"
-    statement: serializeWorld in packages/model/src/serialize.ts is the only writer
-      of canonical world.json text.
+    statement: The world.json that snapshot publishes is byte-identical to serializeWorld's
+      output for the World it contains.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "015.2"
     statement: serializeWorld returns UTF-8 JSON with LF line endings, a two-space
       indent, exactly one trailing LF, and no BOM.
@@ -30,5 +30,5 @@ claims:
     statement: serializeWorld sorts nodes by path then id, and sorts nodes, edges,
       and warnings in UTF-8 byte order.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true

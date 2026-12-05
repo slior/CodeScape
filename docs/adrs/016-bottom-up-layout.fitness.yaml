@@ -8,10 +8,11 @@ claims:
     status: automated
     spec: true
   - id: "016.4"
-    statement: layoutNode finishes each courtyard child before the parent packs it.
+    statement: A parent courtyard is sized from its children's finished layouts. A
+      building of two boxes is 30 by 48, and the city around it is 50 by 68.
     kind: output
-    status: none
-    reason: No existing test proves this yet.
+    status: automated
+    spec: true
   - id: "016.2"
     statement: After the root returns, stored poses are world-space because each
       shift added the parent's origin.

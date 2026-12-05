@@ -101,7 +101,7 @@ describe("serializeWorld", () => {
     expect(text.indexOf('"path": "a.ts"')).toBeLessThan(text.indexOf('"path": "b.ts"'));
   });
 
-  it("writes edge keys canonically and rounds point coordinates half away from zero", () => {
+  it("[014.3] writes edge keys canonically and rounds point coordinates half away from zero", () => {
     const world = sample();
     world.edges = [
       {
@@ -172,6 +172,44 @@ describe("serializeWorld", () => {
     ]);
   });
 
+  it("[015.5] sorts nodes by path then id and warnings by path then message in UTF-8 byte order", () => {
+    const node = (id: string, path: string): World["nodes"][number] => ({
+      id,
+      kind: "box",
+      name: id,
+      parentId: "city",
+      path,
+      mass: 1,
+      pose: { x: 0, z: 0, width: 10, depth: 10, height: 8 },
+    });
+    const world: World = {
+      version: 1,
+      name: "demo",
+      nodes: [
+        node("supplementary", "\u{10000}"),
+        node("b", "same"),
+        node("bmp", "\uE000"),
+        node("a", "same"),
+      ],
+      edges: [],
+      warnings: [
+        { path: "\u{10000}", message: "a" },
+        { path: "same", message: "z" },
+        { path: "\uE000", message: "a" },
+        { path: "same", message: "a" },
+      ],
+    };
+    expect("\u{10000}" < "\uE000").toBe(true);
+    const serialized = JSON.parse(serializeWorld(world)) as World;
+    expect(serialized.nodes.map(({ id }) => id)).toEqual(["a", "b", "bmp", "supplementary"]);
+    expect(serialized.warnings).toEqual([
+      { path: "same", message: "a" },
+      { path: "same", message: "z" },
+      { path: "\uE000", message: "a" },
+      { path: "\u{10000}", message: "a" },
+    ]);
+  });
+
   it("[006.3] accepts a World and rejects a CityStructure at compile time", () => {
     const city: CityStructure = { version: 1, name: "demo", nodes: [], edges: [], warnings: [] };
     // @ts-expect-error serializeWorld takes a World. A CityStructure is never serialized.
@@ -181,7 +219,7 @@ describe("serializeWorld", () => {
     expect(JSON.parse(serializeWorld(world))).toEqual(world);
   });
 
-  it("throws on a non-finite coordinate", () => {
+  it("[014.3] throws on a non-finite coordinate", () => {
     const world = sample();
     world.nodes[0]!.pose.x = Number.POSITIVE_INFINITY;
 

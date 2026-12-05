@@ -32,3 +32,24 @@ export const sceneAndHelpersAvoidThree: Check = (query) =>
     ["packages/viewer/src/scene.ts", "packages/viewer/src/helpers.ts"],
     "include",
   );
+
+const VIEWER_DIR = "packages/viewer/";
+const VIEWER_ENTRY = "packages/viewer/src/index.ts";
+const VIEWER_PACKAGE = "@sw3d/viewer";
+
+export const viewerSourceIsPrivate: Check = (query) => {
+  const violations: Violation[] = [];
+  for (const exp of query.exportsOf(query.modules(VIEWER_ENTRY))) {
+    violations.push({ message: `${exp.module} exports ${exp.name}`, file: exp.at.file, line: exp.at.line });
+  }
+  const outside = query.modules("packages/*/**").filter((module) => !module.path.startsWith(VIEWER_DIR));
+  for (const imp of query.importsFrom(outside, { typeOnly: "include" })) {
+    const target = imp.target;
+    const intoViewer =
+      (target.kind === "module" && target.path.startsWith(VIEWER_DIR)) ||
+      (target.kind === "external" && (target.name === VIEWER_PACKAGE || target.name.startsWith(`${VIEWER_PACKAGE}/`)));
+    if (!intoViewer) continue;
+    violations.push({ message: `${imp.from} imports viewer source ${imp.specifier}`, file: imp.at.file, line: imp.at.line });
+  }
+  return violations;
+};

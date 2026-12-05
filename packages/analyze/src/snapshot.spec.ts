@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "@jest/globals";
-import type { SnapshotOptions } from "@sw3d/model";
+import { serializeWorld, type SnapshotOptions, type World } from "@sw3d/model";
 import { snapshotWithHooks } from "./snapshot.js";
 
 const fixtureRoot = fileURLToPath(new URL("../fixtures/", import.meta.url));
@@ -225,6 +225,16 @@ describe("snapshot fatals leave --out untouched", () => {
 });
 
 describe("snapshot success", () => {
+  it("[015.1] publishes world.json as exactly serializeWorld's output for the World it holds", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "sw3d-canonical-"));
+    roots.push(root);
+    const out = path.join(root, "out");
+    snapshotWithHooks(optionsFor(path.join(fixtureRoot, "tiny"), out), { viewerDist: fakeViewer(root) });
+    const bytes = readFileSync(path.join(out, "world.json"));
+    const world = JSON.parse(bytes.toString("utf8")) as World;
+    expect(Buffer.compare(bytes, Buffer.from(serializeWorld(world), "utf8"))).toBe(0);
+  });
+
   it("writes the three entries, keeps an unrelated file, and repeats world.json bytes", () => {
     const root = mkdtempSync(path.join(tmpdir(), "sw3d-ok-"));
     roots.push(root);

@@ -1,6 +1,6 @@
 adr: "025"
 decisionHash: sha256:8d45e39cd8b259ab02020f5333c51cd60d1275e4633499ee053e62c1825c205c
-checksHash: sha256:49a7401bb84eb846c2abeb00b510140fe8a83d47e9d3429b81904dc470d2671a
+checksHash: sha256:4fbb519945f09c10b13392c35573cd25a8a5ade357a33d078261bcafc7427288
 claims:
   - id: "025.1"
     statement: "For each of model, parser-typescript, compose, layout, analyze:
@@ -16,54 +16,62 @@ claims:
     status: automated
     check: viewerEntryExportsNothing
   - id: "025.3"
-    statement: "@sw3d/model keeps interfaces in src/types.ts, length-prefixed ids in
-      src/ids.ts, and serializeWorld in src/serialize.ts."
+    statement: "@sw3d/model declares its types (World, Node, Edge, Warning,
+      CodeGraph, CityStructure, and the rest) in src/types.ts, the id functions
+      in src/ids.ts, and serializeWorld in src/serialize.ts, and no other model
+      module declares those names."
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: modelModulePlacement
   - id: "025.4"
-    statement: "@sw3d/parser-typescript keeps createTypeScriptParser in
-      src/create-parser.ts, file parsing in src/parse-file.ts, and specifier
-      classification in src/resolve.ts."
+    statement: "@sw3d/parser-typescript declares createTypeScriptParser in
+      src/create-parser.ts, parseFile in src/parse-file.ts, and resolveSpecifier
+      in src/resolve.ts."
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: parserModulePlacement
   - id: "025.5"
-    statement: "@sw3d/compose keeps the tree, the edges, and mass in src/compose.ts."
+    statement: "@sw3d/compose declares compose and EmptySourceError in
+      src/compose.ts, and has no source module besides compose.ts and index.ts,
+      so the tree, the edges, and mass are built there."
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: composeModulePlacement
   - id: "025.6"
-    statement: "@sw3d/layout keeps the bottom-up walk in src/layout.ts, row packing
-      in src/pack.ts, rim markers in src/portals.ts, and polylines in
-      src/roads.ts."
+    statement: "@sw3d/layout declares layout in src/layout.ts, the row packing
+      functions in src/pack.ts, the rim marker functions in src/portals.ts, and
+      routeRoad and routePortal in src/roads.ts."
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: layoutModulePlacement
   - id: "025.7"
-    statement: "@sw3d/analyze keeps the process entry in src/bin.ts, argument
-      parsing in src/cli.ts, the snapshot walk in src/snapshot.ts, config in
-      src/config.ts, ignore in src/ignore.ts, workspaces in src/workspaces.ts,
-      the file walk in src/walk.ts, publish in src/publish.ts, the server in
-      src/view.ts, and SnapshotFatal in src/fatal.ts."
+    statement: "@sw3d/analyze's bin is dist/bin.js and src/bin.ts calls main. It
+      declares parseSnapshotArgs and main in src/cli.ts, snapshot in
+      src/snapshot.ts, loadConfig in src/config.ts, the ignore functions in
+      src/ignore.ts, loadWorkspaces in src/workspaces.ts, walkSource in
+      src/walk.ts, publishSnapshot in src/publish.ts, view in src/view.ts, and
+      SnapshotFatal in src/fatal.ts."
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: analyzeModulePlacement
   - id: "025.8"
-    statement: "@sw3d/viewer keeps constants in src/types.ts, walk math in
-      src/helpers.ts, courtyard geometry in src/scene.ts, and Three.js plus DOM
-      in src/main.ts."
+    statement: "@sw3d/viewer declares its constants (WORLD_VERSION, EYE_HEIGHT,
+      WALK_SPEED, CELL_SIZE, VIEW_ELEMENT, MOVE_KEY) in src/types.ts, the walk
+      math in src/helpers.ts, and the courtyard geometry in src/scene.ts. 021.6
+      covers keeping Three.js and the DOM in src/main.ts."
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: viewerModulePlacement
   - id: "025.9"
-    statement: Each package src/index.ts re-exports the package entry and defines
-      nothing of its own, and packages/viewer/src/index.ts exports nothing.
+    statement: Each package src/index.ts only re-exports and declares nothing of its
+      own, and packages/viewer/src/index.ts exports nothing.
     kind: structure
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: entriesDefineNothing
   - id: "025.10"
     statement: Tests are *.spec.ts files beside the source.
     kind: structure
     status: none
-    reason: Not automated yet.
+    reason: Not automated yet. Test files are scanned for claim tags but are not
+      exposed to check functions, and jest.preset.cjs, which would set testMatch,
+      is not in the repo model.

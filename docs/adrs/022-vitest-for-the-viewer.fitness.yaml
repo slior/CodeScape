@@ -1,6 +1,6 @@
 adr: "022"
 decisionHash: sha256:71e97f6ec8aa994b3886d375640330f456795d71770a20036a581896bb43687c
-checksHash: sha256:2d44b7b9f4340e17f1450bfc299f7ce634b9e6191e1a9de0e826b9d45aae39da
+checksHash: sha256:b1870f7172662f9916c8c8b236275dcaa8b524f3b788b7d082a419f324fce9ba
 claims:
   - id: "022.1"
     statement: "`packages/viewer/package.json` lists `vitest` in `devDependencies`
@@ -19,16 +19,19 @@ claims:
       as the Node packages.
     kind: config
     status: none
-    reason: Not automated yet.
+    reason: Not automated yet. Test files are scanned for claim tags but are not
+      exposed to check functions, and Vitest's include list is a call argument the
+      repo model does not record.
   - id: "022.4"
     statement: The viewer test target runs Vitest through
       packages/viewer/executors/test.cjs and the package vitest.config.ts.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    spec: true
   - id: "022.5"
-    statement: The viewer does not use jest.preset.cjs, and @sw3d/analyze tests stay
-      on Jest.
+    statement: The viewer test target is the @sw3d/viewer:test executor and does not
+      run Jest, and the @sw3d/analyze test target runs Jest with its
+      jest.config.cjs.
     kind: config
-    status: none
-    reason: Not automated yet.
+    status: automated
+    check: viewerOffJestAnalyzeOnJest

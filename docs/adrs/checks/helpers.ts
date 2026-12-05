@@ -94,3 +94,36 @@ export function edgeViolation(edge: WorkspaceEdge): Violation {
   const verb = edge.via === "import" ? "imports" : "depends on";
   return { message: `${subject} ${verb} ${edge.to}`, file: edge.file, line: edge.line };
 }
+
+/**
+ * Checks that each named export is declared in the module the ADR assigns it to,
+ * and that no other module of the same package declares a name with that spelling.
+ * Re-exports (`export … from`) do not count as declarations.
+ *
+ * @param query - Repository model for this claim.
+ * @param srcDir - The package's source directory, for example `packages/model/src`.
+ * @param placements - Module file name under `srcDir` → names that module must declare.
+ * @returns One violation per missing or duplicated declaration.
+ */
+export function placementViolations(
+  query: Query,
+  srcDir: string,
+  placements: Readonly<Record<string, readonly string[]>>,
+): Violation[] {
+  const violations: Violation[] = [];
+  const declared = query.exportsOf(query.modules(`${srcDir}/**`)).filter((exp) => exp.from === null);
+  for (const [file, names] of Object.entries(placements)) {
+    const home = `${srcDir}/${file}`;
+    for (const name of names) {
+      const owners = declared.filter((exp) => exp.name === name);
+      if (!owners.some((exp) => exp.module === home)) {
+        violations.push({ message: `${home} does not declare ${name}`, file: home });
+      }
+      for (const other of owners) {
+        if (other.module === home) continue;
+        violations.push({ message: `${other.module} also declares ${name}`, file: other.at.file, line: other.at.line });
+      }
+    }
+  }
+  return violations;
+}

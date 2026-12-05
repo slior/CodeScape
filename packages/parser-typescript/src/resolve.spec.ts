@@ -17,7 +17,7 @@ function input(values: {
 }
 
 describe("resolveSpecifier", () => {
-  it("does not read the filesystem", () => {
+  it("[011.1] does not read the filesystem", () => {
     const readFileSync = jest.spyOn(fs, "readFileSync");
     resolveSpecifier("lodash", "src/a.ts", input({ includedPaths: [] }));
     expect(readFileSync).not.toHaveBeenCalled();
@@ -247,7 +247,7 @@ describe("resolveSpecifier", () => {
     ).toEqual({ kind: "drop", message: "unresolved specifier ./file.ts" });
   });
 
-  it("drops a .d.ts target, a markdown target, and a path that is not included", () => {
+  it("[011.2] drops a .d.ts target, a markdown target, and a path that is not included", () => {
     expect(
       resolveSpecifier(
         "./types.d.ts",
@@ -264,7 +264,7 @@ describe("resolveSpecifier", () => {
     });
   });
 
-  it("treats an unreadable path that is only in includedPaths as internal", () => {
+  it("[011.2] treats an unreadable path that is only in includedPaths as internal", () => {
     expect(
       resolveSpecifier(
         "./missing.ts",
@@ -277,7 +277,7 @@ describe("resolveSpecifier", () => {
     ).toEqual({ kind: "internal", file: "packages/core/src/missing.ts" });
   });
 
-  it("normalizes lodash and lodash/fp to external lodash even when node_modules is listed", () => {
+  it("[011.3] normalizes lodash and lodash/fp to external lodash even when node_modules is listed", () => {
     const includedPaths = ["node_modules/lodash/index.ts", "src/a.ts"];
     expect(resolveSpecifier("lodash", "src/a.ts", input({ includedPaths }))).toEqual({
       kind: "external",

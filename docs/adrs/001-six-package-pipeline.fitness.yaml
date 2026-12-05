@@ -1,6 +1,6 @@
 adr: "001"
 decisionHash: sha256:f69c2b53e615a64769d883b57e5a153cb0856ebf1e43c26783f65c8aba292376
-checksHash: sha256:b953aa9f55d52b59610527b577fa21ba6bd4dc6fdd70e497d3d091720ab7c95b
+checksHash: sha256:23ae95b8235bb9834e8322ba4a4ca39bc043beb65c87e510ffa62daa5ac04fe0
 claims:
   - id: "001.1"
     statement: No module under `packages/model` imports another `@sw3d/*` package.

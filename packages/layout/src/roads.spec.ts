@@ -86,4 +86,33 @@ describe("roads", () => {
     expect(points[points.length - 1]).toEqual({ x: 39, z: 17 });
     expect(outside(points, footprints)).toBe(true);
   });
+
+  test("[018.2] routeRoad steps between 2-by-2 cell centers on a shortest path, expanding north, east, south, west", () => {
+    const source: Footprint = { x: 0, z: 0, width: 4, depth: 4 };
+    const target: Footprint = { x: 12, z: 12, width: 4, depth: 4 };
+    const points = routeRoad(source, target, [source, target], { width: 16, depth: 16 });
+    // Start (4,2) and goal (12,10) are 8 steps apart, so a shortest path has 9 points.
+    // Every equal-cost path ties, and expanding north (+z) before east (+x) picks north first.
+    expect(points).toEqual([
+      { x: 5, z: 3 },
+      { x: 5, z: 5 },
+      { x: 5, z: 7 },
+      { x: 5, z: 9 },
+      { x: 5, z: 11 },
+      { x: 7, z: 11 },
+      { x: 9, z: 11 },
+      { x: 11, z: 11 },
+      { x: 13, z: 11 },
+    ]);
+    expect(outside(points, [source, target])).toBe(true);
+  });
+
+  test("[018.3] an unreachable goal throws no street path", () => {
+    const source: Footprint = { x: 0, z: 0, width: 4, depth: 4 };
+    const target: Footprint = { x: 12, z: 12, width: 4, depth: 4 };
+    const wall: Footprint = { x: 6, z: 0, width: 4, depth: 16 };
+    expect(() => routeRoad(source, target, [source, target, wall], { width: 16, depth: 16 })).toThrow(
+      new Error("no street path"),
+    );
+  });
 });

@@ -179,4 +179,33 @@ describe("pack", () => {
     expect(squaredRoadCost(discarded, edges)).toBe(2439);
     expect(packed.placements[0]).toMatchObject({ id: "c", x: 0, z: 0 });
   });
+
+  test("[017.3] a portal edge adds no weight between courtyard children", () => {
+    const children = [child("a", 4, 4), child("b", 4, 4), child("c", 4, 4)];
+    const edges: PackEdge[] = [{ kind: "portal", from: "b", to: "c", weight: 100 }];
+    expect(orderChildren(children, edges).map((entry) => entry.id)).toEqual(["a", "b", "c"]);
+    expect(orderChildren(children, [road("b", "c", 100)]).map((entry) => entry.id)).toEqual(["b", "c", "a"]);
+  });
+
+  test("[017.4] an ordering tie between equal paths is broken by id", () => {
+    const children: FootprintChild[] = [
+      { id: "y", path: "same", kind: "box", width: 4, depth: 4 },
+      { id: "x", path: "same", kind: "box", width: 4, depth: 4 },
+      { id: "z", path: "same", kind: "box", width: 4, depth: 4 },
+    ];
+    expect(orderChildren(children, []).map((entry) => entry.id)).toEqual(["x", "y", "z"]);
+  });
+
+  test("[017.6] a row width adds 8 for each gap between children", () => {
+    // Three 10-wide children, area 3 * 10 * 58.8 = 1764, so targetRowWidth is 42.
+    // Two fit (10 + 8 + 10 = 28). A third would make 28 + 8 + 10 = 46 > 42, so it starts a new row.
+    // Without the gaps the row would be 30 wide, and with only the new gap 38: both would fit.
+    const placed = packRows([child("a", 10, 58.8), child("b", 10, 58.8), child("c", 10, 58.8)]);
+    expect(placed.map((entry) => [entry.id, entry.x, entry.z > 0])).toEqual([
+      ["a", 0, false],
+      ["b", 18, false],
+      ["c", 0, true],
+    ]);
+    expect(placed[2]?.z).toBeCloseTo(58.8 + 8, 9);
+  });
 });

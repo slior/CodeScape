@@ -23,7 +23,7 @@ function unit(filePath: string, name: string, kind: CodeUnit["kind"]): CodeUnit 
 }
 
 describe("createTypeScriptParser", () => {
-  it("exposes the typescript id and the six default ignore names", () => {
+  it("[010.4] exposes the typescript id and the six default ignore names", () => {
     const parser = createTypeScriptParser();
     expect(parser.id).toBe("typescript");
     expect([...parser.defaultIgnore]).toEqual([
@@ -36,7 +36,7 @@ describe("createTypeScriptParser", () => {
     ]);
   });
 
-  it("does not read the filesystem", () => {
+  it("[010.4] does not read the filesystem", () => {
     const readFileSync = jest.spyOn(fs, "readFileSync");
     parse({
       files: [{ path: "src/a.ts", text: "export class A {}\n" }],
@@ -218,7 +218,7 @@ describe("createTypeScriptParser", () => {
     expect(result.units).toContainEqual(unit("packages/core/src/index.ts", "Debate", "class"));
   });
 
-  it("drops a workspace specifier that only matches dist and does not create an external fact", () => {
+  it("[011.1] [011.2] drops a workspace specifier that only matches dist and does not create an external fact", () => {
     const result = parse({
       files: [{ path: "packages/cli/src/main.ts", text: 'import "dialectic-core";\n' }],
       includedPaths: ["packages/cli/src/main.ts", "packages/core/dist/index.ts"],
@@ -301,7 +301,7 @@ describe("createTypeScriptParser", () => {
     expect(explicit.imports[0]?.target).toEqual({ kind: "internal", file: "pkg/src/file.ts" });
   });
 
-  it("uses one external lodash portal name for lodash and lodash/fp", () => {
+  it("[011.3] uses one external lodash portal name for lodash and lodash/fp", () => {
     const result = parse({
       files: [{ path: "src/a.ts", text: 'import "lodash/fp";\nimport "lodash";\n' }],
       includedPaths: ["src/a.ts", "node_modules/lodash/index.ts", "node_modules/lodash/fp.js"],
@@ -313,7 +313,7 @@ describe("createTypeScriptParser", () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it("imports an unreadable path that is present only in includedPaths", () => {
+  it("[011.2] imports an unreadable path that is present only in includedPaths", () => {
     const result = parse({
       files: [{ path: "packages/core/src/main.ts", text: 'import "./missing.ts";\n' }],
       includedPaths: ["packages/core/src/main.ts", "packages/core/src/missing.ts"],
@@ -328,7 +328,7 @@ describe("createTypeScriptParser", () => {
     ]);
   });
 
-  it("drops a .d.ts import, a markdown import, and a relative import that is not included", () => {
+  it("[011.2] drops a .d.ts import, a markdown import, and a relative import that is not included", () => {
     const result = parse({
       files: [
         {
