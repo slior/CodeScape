@@ -43,6 +43,59 @@ export const EDGE_WIDTH_BASE = 0.35;
 export const EDGE_WIDTH_PER_WEIGHT = 0.2;
 /** Vertical thickness of a dependency-edge segment. */
 export const EDGE_THICKNESS = 0.12;
+/** Screen size of the aim plus, in CSS pixels. */
+export const AIM_MARK_PX = 14;
+/** Gap between the aim plus and its name, in CSS pixels. */
+export const AIM_LABEL_GAP_PX = 10;
+
+/** Where the aim ray is cast from. */
+export const AIM_SOURCE = {
+  CENTER: "center",
+  POINTER: "pointer",
+  NONE: "none",
+} as const;
+
+/** Where the aim ray is cast from. */
+export type AimSource = (typeof AIM_SOURCE)[keyof typeof AIM_SOURCE];
+
+/** Interaction that may request or release pointer lock. */
+export const LOCK_INTERACTION = {
+  ENTER_OVERHEAD: "enter-overhead",
+  LEAVE_OVERHEAD_KEY: "leave-overhead-key",
+  LEAVE_OVERHEAD_GLIDE: "leave-overhead-glide",
+  CLICK: "click",
+} as const;
+
+/** Interaction that may request or release pointer lock. */
+export type LockInteraction = (typeof LOCK_INTERACTION)[keyof typeof LOCK_INTERACTION];
+
+/** Whether the canvas held pointer lock when the top-down view began. */
+export interface LockMemory {
+  /** True when pointer lock was held at the moment overhead view began. */
+  heldBeforeOverhead: boolean;
+}
+
+/** The lock request and remembered state after one interaction. */
+export interface LockTransition {
+  /** True when the canvas should request pointer lock. */
+  requestLock: boolean;
+  /** Remembered lock state after this interaction. */
+  heldBeforeOverhead: boolean;
+}
+
+/** Canvas rectangle in client pixels. */
+export interface AimRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** A client-pixel point. */
+export interface AimPoint {
+  x: number;
+  y: number;
+}
 /** Width and depth of one walkable street cell, in world units. */
 export const CELL_SIZE = 2;
 /** Distance from a street cell's minimum corner to its center. */

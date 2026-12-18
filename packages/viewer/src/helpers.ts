@@ -4,9 +4,17 @@ import {
   CELL_KEY_SEPARATOR,
   CELL_SIZE,
   MOVE_KEY,
+  AIM_SOURCE,
+  LOCK_INTERACTION,
   NODE_KIND,
   WORLD_VERSION,
   type AimCue,
+  type AimPoint,
+  type AimRect,
+  type AimSource,
+  type LockInteraction,
+  type LockMemory,
+  type LockTransition,
   type MoveKeys,
   type XyzPoint,
   type XzPoint,
@@ -82,6 +90,84 @@ export function aimCue(world: World, parentId: string, hitId: string | null): Ai
   const toName = aimNodeName(toNode);
   if (fromName === null || toName === null) return { label: null, enterable: false };
   return { label: `${fromName} → ${toName}`, enterable: false };
+}
+
+/**
+ * Chooses the ray for the aim mark.
+ *
+ * @param pointerLocked - True while the canvas holds pointer lock.
+ * @param overhead - True while the top-down view is on.
+ * @param overControl - True while the pointer is over the breadcrumb or the panel.
+ * @returns `none` over a control, `pointer` when free or overhead, otherwise `center`.
+ */
+export function aimSource(pointerLocked: boolean, overhead: boolean, overControl: boolean): AimSource {
+  if (overControl) return AIM_SOURCE.NONE;
+  if (overhead || !pointerLocked) return AIM_SOURCE.POINTER;
+  return AIM_SOURCE.CENTER;
+}
+
+/**
+ * Decides whether the next interaction requests pointer lock, and the memory it leaves.
+ *
+ * @param interaction - What the person just did.
+ * @param overhead - True while the top-down view is on. Used only for a click.
+ * @param pointerLocked - True while the canvas holds pointer lock.
+ * @param memory - Lock held when the top-down view began.
+ * @returns The request and the remembered state after this interaction.
+ */
+export function pointerLockTransition(
+  interaction: LockInteraction,
+  overhead: boolean,
+  pointerLocked: boolean,
+  memory: LockMemory,
+): LockTransition {
+  if (interaction === LOCK_INTERACTION.ENTER_OVERHEAD) {
+    return { requestLock: false, heldBeforeOverhead: pointerLocked };
+  }
+  if (interaction === LOCK_INTERACTION.LEAVE_OVERHEAD_KEY) {
+    return { requestLock: memory.heldBeforeOverhead, heldBeforeOverhead: false };
+  }
+  if (interaction === LOCK_INTERACTION.LEAVE_OVERHEAD_GLIDE) {
+    return { requestLock: false, heldBeforeOverhead: false };
+  }
+  return { requestLock: !overhead && !pointerLocked, heldBeforeOverhead: memory.heldBeforeOverhead };
+}
+
+/**
+ * Whether the aim mark draws the step-in circle.
+ *
+ * @param enterable - True when the aim is a district or building that can be entered.
+ * @param easing - True while the camera is gliding between courtyards.
+ * @returns True only when the aim can be entered and the camera is not gliding.
+ */
+export function showStepInCircle(enterable: boolean, easing: boolean): boolean {
+  return enterable && !easing;
+}
+
+/**
+ * Whether the name should sit below the mark so it stays on screen.
+ *
+ * @param clientY - Vertical client position of the mark.
+ * @param labelHeight - Rendered height of the name, in CSS pixels.
+ * @param markPx - Size of the plus, in CSS pixels.
+ * @param gapPx - Gap between the plus and the name, in CSS pixels.
+ * @returns True when placing the name above the mark would leave the window.
+ */
+export function labelBelowAim(clientY: number, labelHeight: number, markPx: number, gapPx: number): boolean {
+  return clientY < markPx / 2 + gapPx + labelHeight;
+}
+
+/**
+ * Client position of the aim mark.
+ *
+ * @param source - Where the ray is cast from.
+ * @param rect - Canvas rectangle in client pixels.
+ * @param pointer - Last pointer position, or null before the first move.
+ * @returns The pointer when it is known and the source follows it; otherwise the canvas center.
+ */
+export function aimClientPoint(source: AimSource, rect: AimRect, pointer: AimPoint | null): AimPoint {
+  if (source === AIM_SOURCE.POINTER && pointer !== null) return pointer;
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
 function parseCellKey(key: string): CellCorner | null {

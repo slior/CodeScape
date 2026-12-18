@@ -1,17 +1,32 @@
 import { describe, expect, it } from "vitest";
 import type { Edge, Node, Pose, World } from "@sw3d/model";
 import {
+  aimClientPoint,
   aimCue,
+  aimSource,
   assertWorldVersion,
   breadcrumb,
   clampToWalkable,
   enterTarget,
   incidentEdges,
+  labelBelowAim,
+  pointerLockTransition,
   resolveWalk,
+  showStepInCircle,
   startLoadedWorld,
   walkDirection,
 } from "./helpers.js";
-import { EDGE_KIND, MOVE_KEY, NODE_KIND, WORLD_VERSION, type MoveKeys } from "./types.js";
+import {
+  AIM_LABEL_GAP_PX,
+  AIM_MARK_PX,
+  AIM_SOURCE,
+  EDGE_KIND,
+  LOCK_INTERACTION,
+  MOVE_KEY,
+  NODE_KIND,
+  WORLD_VERSION,
+  type MoveKeys,
+} from "./types.js";
 
 function pose(x: number, z: number, width = 10, depth = 10, height = 8): Pose {
   return { x, z, width, depth, height };
@@ -248,5 +263,83 @@ describe("aimCue", () => {
     if (!portalEnd) throw new Error("missing portal");
     portalEnd.packageName = " ";
     expect(aimCue(blankTo, "city", "e-out")).toEqual({ label: null, enterable: false });
+  });
+});
+
+describe("aimSource", () => {
+  it("uses the view center only while locked on the street, and no aim over a control", () => {
+    expect(aimSource(true, false, false)).toBe(AIM_SOURCE.CENTER);
+    expect(aimSource(false, false, false)).toBe(AIM_SOURCE.POINTER);
+    expect(aimSource(false, true, false)).toBe(AIM_SOURCE.POINTER);
+    expect(aimSource(true, true, false)).toBe(AIM_SOURCE.POINTER);
+    expect(aimSource(true, false, true)).toBe(AIM_SOURCE.NONE);
+    expect(aimSource(false, true, true)).toBe(AIM_SOURCE.NONE);
+  });
+});
+
+describe("pointerLockTransition", () => {
+  const empty = { heldBeforeOverhead: false };
+  const held = { heldBeforeOverhead: true };
+
+  it("remembers lock when overhead begins, restores it only on V, and drops it on a glide", () => {
+    expect(pointerLockTransition(LOCK_INTERACTION.ENTER_OVERHEAD, false, true, empty)).toEqual({
+      requestLock: false,
+      heldBeforeOverhead: true,
+    });
+    expect(pointerLockTransition(LOCK_INTERACTION.ENTER_OVERHEAD, false, false, empty)).toEqual({
+      requestLock: false,
+      heldBeforeOverhead: false,
+    });
+    expect(pointerLockTransition(LOCK_INTERACTION.LEAVE_OVERHEAD_KEY, true, false, held)).toEqual({
+      requestLock: true,
+      heldBeforeOverhead: false,
+    });
+    expect(pointerLockTransition(LOCK_INTERACTION.LEAVE_OVERHEAD_KEY, true, false, empty)).toEqual({
+      requestLock: false,
+      heldBeforeOverhead: false,
+    });
+    expect(pointerLockTransition(LOCK_INTERACTION.LEAVE_OVERHEAD_GLIDE, true, false, held)).toEqual({
+      requestLock: false,
+      heldBeforeOverhead: false,
+    });
+  });
+
+  it("requests lock on a free street click and never on an overhead click", () => {
+    expect(pointerLockTransition(LOCK_INTERACTION.CLICK, false, false, empty)).toEqual({
+      requestLock: true,
+      heldBeforeOverhead: false,
+    });
+    expect(pointerLockTransition(LOCK_INTERACTION.CLICK, false, true, held)).toEqual({
+      requestLock: false,
+      heldBeforeOverhead: true,
+    });
+    expect(pointerLockTransition(LOCK_INTERACTION.CLICK, true, false, held)).toEqual({
+      requestLock: false,
+      heldBeforeOverhead: true,
+    });
+  });
+});
+
+describe("showStepInCircle", () => {
+  it("hides the circle during a glide", () => {
+    expect(showStepInCircle(true, true)).toBe(false);
+    expect(showStepInCircle(true, false)).toBe(true);
+    expect(showStepInCircle(false, false)).toBe(false);
+  });
+});
+
+describe("aim placement", () => {
+  it("keeps the mark at the canvas center until the pointer has a position", () => {
+    const rect = { left: 10, top: 20, width: 100, height: 50 };
+    expect(aimClientPoint(AIM_SOURCE.CENTER, rect, { x: 1, y: 2 })).toEqual({ x: 60, y: 45 });
+    expect(aimClientPoint(AIM_SOURCE.POINTER, rect, null)).toEqual({ x: 60, y: 45 });
+    expect(aimClientPoint(AIM_SOURCE.POINTER, rect, { x: 12, y: 22 })).toEqual({ x: 12, y: 22 });
+  });
+
+  it("flips the name below the mark when the name would leave the window", () => {
+    expect(AIM_MARK_PX).toBe(14);
+    expect(AIM_LABEL_GAP_PX).toBe(10);
+    expect(labelBelowAim(0, 20, AIM_MARK_PX, AIM_LABEL_GAP_PX)).toBe(true);
+    expect(labelBelowAim(200, 20, AIM_MARK_PX, AIM_LABEL_GAP_PX)).toBe(false);
   });
 });
