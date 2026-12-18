@@ -27,6 +27,7 @@ import {
 } from "./scene.js";
 import {
   ACTION_KEY,
+  AIM_CLASS,
   AIM_LABEL_GAP_PX,
   AIM_MARK_PX,
   AIM_SOURCE,
@@ -70,8 +71,10 @@ import {
   VIEW_ELEMENT,
   WALK_SPEED,
   WORLD_URL,
+  type AimPoint,
   type EdgeEnd,
   type Keys,
+  type LockInteraction,
   type SignRole,
   type StreetStage,
   type ViewerShell,
@@ -572,7 +575,7 @@ function start(world: World): void {
   const pointer = new THREE.Vector2(0, 0);
   const forward = new THREE.Vector3();
   let heldBeforeOverhead = false;
-  let pointerClient: { x: number; y: number } | null = null;
+  let pointerClient: AimPoint | null = null;
   let overControl = false;
 
   function canvasHoldsLock(): boolean {
@@ -603,7 +606,7 @@ function start(world: World): void {
     const source = aimSource(pointerLocked, overhead, overControl);
     if (source === AIM_SOURCE.NONE) {
       shell.aim.hidden = true;
-      shell.aim.classList.remove("can-enter", "label-below");
+      shell.aim.classList.remove(AIM_CLASS.CAN_ENTER, AIM_CLASS.LABEL_BELOW);
       return;
     }
     shell.aim.hidden = false;
@@ -613,14 +616,14 @@ function start(world: World): void {
     shell.aim.style.setProperty("top", `${point.y}px`);
     const cue = aimCue(world, parentId, aimHit());
     shell.aimLabel.textContent = cue.label ?? "";
-    shell.aim.classList.toggle("can-enter", showStepInCircle(cue.enterable, easing));
+    shell.aim.classList.toggle(AIM_CLASS.CAN_ENTER, showStepInCircle(cue.enterable, easing));
     shell.aim.classList.toggle(
-      "label-below",
+      AIM_CLASS.LABEL_BELOW,
       cue.label !== null && labelBelowAim(point.y, shell.aimLabel.offsetHeight, AIM_MARK_PX, AIM_LABEL_GAP_PX),
     );
   }
 
-  function storeLock(interaction: (typeof LOCK_INTERACTION)[keyof typeof LOCK_INTERACTION]): boolean {
+  function storeLock(interaction: LockInteraction): boolean {
     const transition = pointerLockTransition(interaction, overhead, canvasHoldsLock(), { heldBeforeOverhead });
     heldBeforeOverhead = transition.heldBeforeOverhead;
     return transition.requestLock;

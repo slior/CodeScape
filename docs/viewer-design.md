@@ -134,7 +134,7 @@ Holds the numbers, key names, colors, DOM selectors, and small structures the ot
 | `EdgeEnd` | Which end of an edge a panel row names: `to` for "depends on", `from` for "used by". |
 | Movement and camera constants | Walk and sprint speed, eye height, field of view, look sensitivity, pitch limit, and the longest frame step. |
 | Courtyard constants | Glide duration, overhead camera height, street cell size, edge thickness, and colors. |
-| Aim constants and types | `AIM_MARK_PX`, `AIM_LABEL_GAP_PX`, `AIM_SOURCE` (`center`, `pointer`, `none`), `LOCK_INTERACTION`, `LockMemory`, `LockTransition`, `AimRect`, `AimPoint`, `AimCue`, `EDGE_PICK_WIDTH`, and `EDGE_PICK_HEIGHT`. |
+| Aim constants and types | `AIM_MARK_PX`, `AIM_LABEL_GAP_PX`, `AIM_CLASS`, `AIM_SOURCE` (`center`, `pointer`, `none`), `LOCK_INTERACTION`, `LockMemory`, `LockTransition`, `AimRect`, `AimPoint`, `AimCue`, `EDGE_PICK_WIDTH`, and `EDGE_PICK_HEIGHT`. |
 | Name-sign constants | Wall height `1.2`, roof gap `2`, wall offset `0.05`, fit fraction `0.8`, plaque `#0e1116`, glyph color `#f4f6f8`, and roles `wall` and `roof`. |
 | `WORLD_VERSION`, `WORLD_URL` | The document version this build can load, and the relative URL it fetches (`./world.json`). |
 | `VIEW_ELEMENT`, `MOVE_KEY`, `ACTION_KEY` | CSS selectors and keyboard keys, so those strings live in one place. |

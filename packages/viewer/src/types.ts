@@ -52,6 +52,12 @@ export const AIM_MARK_PX = 14;
 /** Gap between the aim plus and its name, in CSS pixels. */
 export const AIM_LABEL_GAP_PX = 10;
 
+/** CSS classes toggled on the aim overlay. */
+export const AIM_CLASS = {
+  CAN_ENTER: "can-enter",
+  LABEL_BELOW: "label-below",
+} as const;
+
 /** Where the aim ray is cast from. */
 export const AIM_SOURCE = {
   CENTER: "center",
@@ -100,6 +106,7 @@ export interface AimPoint {
   x: number;
   y: number;
 }
+
 /** Width and depth of one walkable street cell, in world units. */
 export const CELL_SIZE = 2;
 /** Distance from a street cell's minimum corner to its center. */
