@@ -34,7 +34,7 @@ Selection and navigation:
 
 - Click selects the child or portal under the cursor. The side panel shows name, kind, repo path, "Depends on", and "Used by", each with weight. No source text is shown or stored.
 - There is no ADR for directed roads. The panel's two lists use edge direction. An edge whose `from` is the selected node is "Depends on". An edge whose `to` is the selected node is "Used by". A portal row prefers `packageName`.
-- Enter, or a wheel notch upward, enters a courtyard only when the view-center hit is a district or building whose parent is the current courtyard. `enterTarget` returns null for a miss, a box, or a portal. A box is a leaf. Selecting it leaves the camera in the parent, where its roads are drawn.
+- Enter, or a wheel notch upward, enters a courtyard only when the aim mark's hit is a district or building whose parent is the current courtyard. While the pointer is locked on the street, the mark is the view center. While the pointer is free, or the view is overhead, the mark follows the pointer. While the pointer is over the breadcrumb or the panel, there is no aim, and Enter does nothing. `enterTarget` returns null for a miss, a box, or a portal. A box is a leaf. Selecting it leaves the camera in the parent, where its roads are drawn.
 - The camera eases to the south rim of the child, then the parent id becomes that child and the courtyard is rebuilt.
 - Escape, a wheel notch downward, or a breadcrumb click eases back to an ancestor, to a spot just south of the courtyard being left, clamped onto a walkable cell. Leaving the city does nothing. The city has no parent.
 - The breadcrumb lists container names from the city down to the current parent.

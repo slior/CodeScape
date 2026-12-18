@@ -20,7 +20,7 @@ Phase 1 copies this build into the snapshot. [001 - Split the pipeline into six 
 ## Decision
 
 - The viewer is a Vite app. vite.config.ts sets base to "./" so asset URLs are relative. The build writes packages/viewer/dist/index.html and packages/viewer/dist/assets/viewer.js.
-- index.html is the page shell: a canvas, a detail panel, a breadcrumb nav, and a full-screen version message.
+- index.html is the page shell: a canvas, a detail panel, a breadcrumb nav, an aim mark and label, and a full-screen version message.
 - main.ts is the only module that runtime-imports three and the only module that touches the DOM. Type-only imports of three do not count as runtime imports. main.ts creates the WebGL renderer, scene, perspective camera, lights, meshes, and the frame loop. It fetches ./world.json.
 - scene.ts builds the courtyard geometry as plain data: footprints, edges, walkable-cell keys. It does not import three.
 - helpers.ts answers world queries and walk math. It does not import three and does not touch the DOM.

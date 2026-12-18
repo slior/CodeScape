@@ -33,15 +33,15 @@ codescape view <dir>
 
 ### Controls
 
-Click the view to capture the mouse. Move the mouse to look. Click again to select the block under the cursor. The side panel shows its name, kind, path, what it depends on, and what uses it.
+Click the view to capture the mouse. While the mouse is captured, the aim mark stays at the center of the view and moving the mouse looks around. Otherwise the mark follows the pointer. The name sits above the mark. A circle means the district or building under the mark can be entered. Clicking selects the block under the mark. The side panel shows its name, kind, path, what it depends on, and what uses it.
 
 | Input | Action |
 | --- | --- |
 | W / S | Walk forward / back along the look direction |
 | A / D | Strafe |
 | Shift | Walk faster |
-| V | Toggle a top-down view of the courtyard. Press V again to return to where you were |
-| Enter, or scroll up | Step into the district or building at the center of the screen |
+| V | Toggle a top-down view of the courtyard. The first press releases the mouse. Press V again to return to where you were; the mouse is captured again only if it was captured before |
+| Enter, or scroll up | Step into the district or building under the aim mark |
 | Escape, or scroll down | Step back out to the parent courtyard |
 | Breadcrumb | Jump straight to that ancestor |
 

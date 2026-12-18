@@ -50,7 +50,7 @@ The light blue rectangle is `@sw3d/viewer`. Parallelograms are third-party libra
 
 **`vite`** (build). Bundles the page into `dist/index.html` and `dist/assets/viewer.js`. `base: "./"` makes those asset URLs relative, so the same files work when analyze copies them into a snapshot directory.
 
-**`vitest`** and **`@vitest/coverage-v8`** (test). Run the unit tests for `helpers.ts` and `scene.ts`, and `main.spec.ts`, which imports `main.ts` and calls `removeDrawnMeshes`, `hitId`, and `setSignVisibility`. `main.ts` boots the page only when `typeof document !== "undefined"`, so a Node test can import it without fetching the world. The Nx `test` target invokes Vitest through the local executor in `packages/viewer/executors`.
+**`vitest`** and **`@vitest/coverage-v8`** (test). Run the unit tests for `helpers.ts` and `scene.ts`, and `main.spec.ts`, which imports `main.ts` and calls `removeDrawnMeshes`, `hitId`, `setSignVisibility`, `addEdge`, and `requestPointerLock`. `main.ts` boots the page only when `typeof document !== "undefined"`, so a Node test can import it without fetching the world. The Nx `test` target invokes Vitest through the local executor in `packages/viewer/executors`.
 
 **`@types/three`** (compile). TypeScript definitions for the `three` import. They are not shipped in the browser bundle.
 
@@ -127,13 +127,14 @@ Holds the numbers, key names, colors, DOM selectors, and small structures the ot
 | --- | --- |
 | `XzPoint`, `XyzPoint` | A ground position, and the same position with height. |
 | `MoveKeys`, `Keys` | Which WASD keys are held. `Keys` adds sprint. |
-| `ViewerShell` | The DOM nodes `main.ts` reads and updates: canvas, detail panel, and breadcrumb. |
+| `ViewerShell` | The DOM nodes `main.ts` reads and updates: canvas, detail panel, breadcrumb, aim overlay, and aim label. |
 | `StreetStage` | The Three.js renderer, scene, and camera for one running view. |
 | `NodeKind`, `EdgeKind` | The kind strings stored on a world document: city, district, building, box, portal, road. |
 | `FootprintKind` | Node kinds drawn as courtyard blocks. The city is the ground, so it is left out. |
 | `EdgeEnd` | Which end of an edge a panel row names: `to` for "depends on", `from` for "used by". |
 | Movement and camera constants | Walk and sprint speed, eye height, field of view, look sensitivity, pitch limit, and the longest frame step. |
 | Courtyard constants | Glide duration, overhead camera height, street cell size, edge thickness, and colors. |
+| Aim constants and types | `AIM_MARK_PX`, `AIM_LABEL_GAP_PX`, `AIM_SOURCE` (`center`, `pointer`, `none`), `LOCK_INTERACTION`, `LockMemory`, `LockTransition`, `AimRect`, `AimPoint`, `AimCue`, `EDGE_PICK_WIDTH`, and `EDGE_PICK_HEIGHT`. |
 | Name-sign constants | Wall height `1.2`, roof gap `2`, wall offset `0.05`, fit fraction `0.8`, plaque `#0e1116`, glyph color `#f4f6f8`, and roles `wall` and `roof`. |
 | `WORLD_VERSION`, `WORLD_URL` | The document version this build can load, and the relative URL it fetches (`./world.json`). |
 | `VIEW_ELEMENT`, `MOVE_KEY`, `ACTION_KEY` | CSS selectors and keyboard keys, so those strings live in one place. |
@@ -149,6 +150,12 @@ Answers questions about a `World` and about where a step on the ground is allowe
 | `breadcrumb` | Walks `parentId` links from the current courtyard up to the city and returns the names, root first. |
 | `incidentEdges` | Splits edges that touch a node into `dependsOn` (this node is `from`) and `usedBy` (this node is `to`). |
 | `enterTarget` | Returns a hit id only when that node is a district or building and a direct child of the current courtyard. |
+| `aimCue` | Names the node or edge under the aim. A district or portal uses `packageName` when that property is present, otherwise `name`. A road label names both ends. A blank name or a missing end leaves the label empty. `enterable` is true only when `enterTarget` accepts the id. |
+| `aimSource` | Returns `none` while the pointer is over the breadcrumb or the panel. Returns `pointer` while overhead or while the pointer is free. Returns `center` while the pointer is locked on the street. |
+| `pointerLockTransition` | Decides whether to request pointer lock and what lock memory to store. Entering overhead remembers whether the canvas held the lock. Leaving overhead with `V` requests the lock only when that memory was held. A courtyard glide requests nothing and clears the memory. A click requests the lock only on the street when it is not already held. |
+| `showStepInCircle` | True when the aim can be entered and the camera is not gliding. |
+| `labelBelowAim` | True when the name would leave the top of the window, so the label flips below the mark. |
+| `aimClientPoint` | The pointer position when the source is `pointer` and a pointer position is known. Otherwise the center of the canvas rect, including when the source is `none`. |
 | `walkDirection` | Turns the camera's horizontal facing plus WASD into one normalized ground vector. Returns null when no move key is held. |
 | `resolveWalk` | Keeps a proposed ground position when it sits inside a walkable cell. Otherwise snaps it to the nearest walkable cell center. |
 | `clampToWalkable` | Picks that nearest cell center. Throws when the walkable set is empty. |
@@ -184,17 +191,19 @@ Owns the running session after the world has loaded. It is the only module that 
 | Piece | Responsibility |
 | --- | --- |
 | `boot` | Fetches `WORLD_URL`. Shows a message and stops on a failed response or a network error. Otherwise hands the JSON to `startLoadedWorld`. |
-| `readViewerShell` | Looks up the elements in `index.html` and fails if one is missing or the wrong element type. |
+| `readViewerShell` | Looks up the elements in `index.html` and fails if one is missing or the wrong element type. Sets `--aim-mark-px` and `--aim-label-offset-px` on the aim element from `AIM_MARK_PX` and `AIM_LABEL_GAP_PX`. |
 | `createStreetStage` | Builds the renderer, dark scene, perspective camera, ambient light, and sun. |
-| `start` | Session state: current courtyard (`parentId`), selection, walkable cells, overhead flag, glide flag, yaw, pitch, and held keys. Wires input and the animation loop. |
+| `start` | Session state: current courtyard (`parentId`), selection, walkable cells, overhead flag, glide flag, yaw, pitch, held keys, pointer position, and whether the pointer was locked before overhead. Wires input and the animation loop. |
 | `rebuild` | Calls `removeDrawnMeshes`, asks `createSceneGraph` and `walkableCellKeys` for the current parent, adds footprint, sign, and edge meshes, and refreshes the breadcrumb and panel. |
-| `removeDrawnMeshes` | Exported. Removes every scene child that is not a light. Disposes a sign's shared texture once, each wall material and geometry, and the roof sprite material. The sprite geometry stays. Lights stay. `main.spec.ts` calls it. |
-| `addFootprint`, `addNameSign`, `addEdge` | Turn a footprint, name sign, or edge into scene objects. `addNameSign` paints one canvas and shares it across four unlit wall planes and one roof sprite. Each stores the node id and a `wall` or `roof` role. Walls start visible. The roof sprite starts hidden. |
+| `removeDrawnMeshes` | Exported. Removes every scene child that is not a light. Disposes every removed mesh's geometry and material, including footprints, edge slabs, and pick boxes. Shared sign textures are disposed once. Shared sprite geometry remains. Lights stay. `main.spec.ts` calls it. |
+| `addFootprint`, `addNameSign`, `addEdge` | Turn a footprint, name sign, or edge into scene objects. Footprints and sign meshes store node ids. Edge slabs and pick boxes store edge ids. Only signs have `wall` or `roof` roles. `addNameSign` paints one canvas and shares it across four unlit wall planes and one roof sprite. Walls start visible. The roof sprite starts hidden. `addEdge` widens the visible slab by edge weight and adds a wider pick box that is `visible: true` with `colorWrite: false` and `depthWrite: false`, and shorter than the slab. |
 | `setSignVisibility` | Exported. Shows wall plaques and hides roof sprites on the street. Overhead does the reverse. |
-| `hitId` | Exported. The first visible hit whose `userData.id` is a string. A hidden sign is skipped. |
-| Panel and breadcrumb | The panel shows the selected child's name, kind, path, and the two edge lists. The breadcrumb is one button per ancestor; clicking an ancestor leaves toward that courtyard. |
+| `hitId` | Exported. The nearest visible hit whose `userData.id` is a string, which may be a node id or an edge id. A hidden sign is skipped. |
+| `requestPointerLock` | Exported. Calls `requestPointerLock` on an element and swallows a rejected promise, so a denied lock leaves the free aim in place. |
+| Aim refresh | Each frame, after walking and before render, shows or hides the aim mark. The mark sits at the view center while the pointer is locked on the street, and follows the pointer otherwise. It hides while the pointer is over the breadcrumb or the panel. The label names the hit. A circle means the district or building can be entered, and that circle is suppressed during a glide. The label flips below the mark when it would leave the top of the window. |
+| Panel and breadcrumb | The panel shows the selected child's name, kind, path, and the two edge lists. An edge id is not a node, so selecting a road or portal line hides the panel. The breadcrumb is one button per ancestor; clicking an ancestor leaves toward that courtyard. |
 
-`index.html` supplies the canvas (`#view`), the detail panel, the breadcrumb nav, and the full-screen version message. Those ids match `VIEW_ELEMENT`.
+`index.html` supplies the canvas (`#view`), the detail panel, the breadcrumb nav, the aim mark and label (`#aim`, `#aim-label`), and the full-screen version message. Those ids match `VIEW_ELEMENT`. The aim overlay does not receive pointer events. The canvas hides the system cursor.
 
 ## Flows
 
@@ -229,7 +238,7 @@ sequenceDiagram
 
 ### Draw the current courtyard
 
-`rebuild` removes every scene child that is not a light. `createSceneGraph` keeps nodes whose `parentId` is the current courtyard and turns each non-city child into a `FootprintMesh`. Edges with the same `parentId` become `EdgeMesh` values. `addFootprint` colors each block from `FOOTPRINT_COLOR`. `addEdge` colors a portal edge purple and a road edge amber, and widens the box by the edge weight. `addNameSign` paints `node.name` once onto an opaque plaque. Four unlit planes carry that plaque, one on each wall, centered at eye height and turned outward. One sprite carries the same plaque at the roof center, sized to fit the roof, and stays hidden on the street. Rebuilding the courtyard disposes the shared texture once, the wall geometries and materials, and the roof sprite material. `walkableCellKeys` replaces the set used by walking.
+`rebuild` removes every scene child that is not a light. `createSceneGraph` keeps nodes whose `parentId` is the current courtyard and turns each non-city child into a `FootprintMesh`. Edges with the same `parentId` become `EdgeMesh` values. `addFootprint` colors each block from `FOOTPRINT_COLOR` and stores the node id. `addEdge` colors a portal edge purple and a road edge amber, widens the visible slab by the edge weight, and stores the edge id on that slab and on a wider pick box. The pick box is `visible: true`, writes neither color nor depth, and is shorter than the slab, so a ray hits the drawn slab first when both overlap. `addNameSign` paints `node.name` once onto an opaque plaque. Four unlit planes carry that plaque, one on each wall, centered at eye height and turned outward. One sprite carries the same plaque at the roof center, sized to fit the roof, and stays hidden on the street. Sign meshes store the node id and a `wall` or `roof` role. Rebuilding the courtyard disposes every removed mesh's geometry and material, including footprints, edge slabs, and pick boxes. Shared sign textures are disposed once. Shared sprite geometry remains. `walkableCellKeys` replaces the set used by walking.
 
 The breadcrumb is rebuilt from `chainIds` (ids) and `breadcrumb` (names). The panel is hidden until a selected node is still a child of this courtyard.
 
@@ -243,19 +252,19 @@ Each frame, the loop reads the clock and caps the step at `MAX_FRAME_SECONDS`. W
 4. `resolveWalk` accepts the new point if it lies in a walkable cell, or snaps it to the nearest cell center.
 5. Write x and z onto the camera and set y to `EYE_HEIGHT`.
 
-The loop then renders the scene. Overhead view and the courtyard glide both skip this step, so the camera does not walk during those modes.
+The loop then refreshes the aim mark and renders the scene. Overhead view and the courtyard glide both skip the walk step, so the camera does not walk during those modes. The aim refresh still runs.
 
 ### Look
 
-A click on the canvas requests pointer lock. While the pointer is locked, the view is on the street, and no glide is running, mouse movement changes yaw and pitch. Pitch is clamped so the camera cannot look straight up or straight down. Yaw and pitch are written with rotation order `YXZ`, so the two axes stay independent.
+A click on the canvas requests pointer lock only while the view is on the street and the pointer is not already locked. A click while overhead does not request the lock. While the pointer is locked, the view is on the street, and no glide is running, mouse movement changes yaw and pitch. Pitch is clamped so the camera cannot look straight up or straight down. Yaw and pitch are written with rotation order `YXZ`, so the two axes stay independent. While the pointer is locked on the street, the aim mark stays at the center of the view. While the pointer is free, or the view is overhead, the mark follows the pointer. While the pointer is over the breadcrumb or the panel, the mark hides.
 
 ### Select a block
 
-A click also raycasts from the cursor into the scene. `hitId` returns the first hit whose object is visible and whose `userData.id` is a string. Three.js 0.170's raycaster does not skip a hidden object, so `hitId` does. A wall plaque, the roof sprite, and the block share that id, so clicking a visible sign selects the block. `renderPanel` loads that node and calls `incidentEdges`. "Depends on" lists the other end of edges that leave the node. "Used by" lists the other end of edges that arrive. A portal's label prefers `packageName`. Clicking empty space clears the hit, and the panel hides.
+A click raycasts along the current aim. While the pointer is locked on the street, that ray starts at the view center. While the pointer is free, or the view is overhead, it starts at the pointer. While the pointer is over the breadcrumb or the panel, there is no aim and the click selects nothing. `hitId` returns the nearest hit whose object is visible and whose `userData.id` is a string. That id may belong to a node or to an edge. Three.js 0.170's raycaster does not skip a hidden object, so `hitId` does. A wall plaque, the roof sprite, and the block share a node id, so clicking a visible sign selects the block. A road or portal line is hit through its slab or its undrawn pick box. `renderPanel` loads a node and calls `incidentEdges`. "Depends on" lists the other end of edges that leave the node. "Used by" lists the other end of edges that arrive. A portal's label prefers `packageName`. An edge id is not a node, so clicking a road, a portal line, or empty space hides the panel. The aim label is separate: `aimCue` names a district or portal with `packageName` when that property is present, and a road with both ends.
 
 ### Enter a courtyard
 
-Enter, or a wheel notch upward, raycasts through the center of the view. `enterTarget` accepts the hit only when it is a district or building inside the current courtyard. `southRimStart` of that child is the landing spot. `easeTo` moves the camera there over `EASE_DURATION_MS` with a smoothstep. At the end it sets `parentId` to the child, clears the selection, rebuilds the courtyard, and plants the camera on the street facing.
+Enter, or a wheel notch upward, uses the same aim ray as the mark. While the pointer is locked on the street, that ray passes through the view center. While the pointer is free, or the view is overhead, it follows the pointer. While the pointer is over the breadcrumb or the panel, or a glide is running, Enter and scroll-up do nothing. `enterTarget` accepts the hit only when it is a district or building inside the current courtyard. The step-in circle is drawn only when that is true and the camera is not gliding. `southRimStart` of that child is the landing spot. `easeTo` moves the camera there over `EASE_DURATION_MS` with a smoothstep. At the end it sets `parentId` to the child, clears the selection, rebuilds the courtyard, and plants the camera on the street facing.
 
 A second enter or wheel event during a glide is ignored.
 
@@ -265,4 +274,4 @@ Escape, a wheel notch downward, or a breadcrumb button calls `goToAncestor`. The
 
 ### Overhead
 
-`V` toggles a top-down camera. The first press stores the street position, yaw, and pitch, then moves the camera above the center of the current parent, high enough to see the courtyard, pitched straight down. It hides the wall plaques and shows each block's roof sprite. The next press restores the stored street pose, hides the roof sprites, and shows the wall plaques. Walking and mouse look stay off while overhead is on. Entering or leaving a courtyard also clears the overhead flag before the glide. `rebuild` runs with overhead off, so new signs start as visible wall plaques and a hidden roof sprite.
+`V` toggles a top-down camera. The first press stores whether the canvas holds pointer lock, stores the street position, yaw, and pitch, then releases pointer lock and moves the camera above the center of the current parent, high enough to see the courtyard, pitched straight down. It hides the wall plaques and shows each block's roof sprite. The next press restores the stored street pose, hides the roof sprites, and shows the wall plaques. It requests pointer lock again only when the lock was held before overhead began. Walking and mouse look stay off while overhead is on. Entering or leaving a courtyard also clears the overhead flag before the glide. That glide clears the remembered lock without requesting it. `rebuild` runs with overhead off, so new signs start as visible wall plaques and a hidden roof sprite.

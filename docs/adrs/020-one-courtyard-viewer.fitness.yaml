@@ -1,5 +1,5 @@
 adr: "020"
-decisionHash: sha256:bf4cbe38c2351d34aa870aaddddbfb2155144abe1dd63b419cccdc1d33a8dfeb
+decisionHash: sha256:82b0b8ce208b210b30d5c38ac37f8544a85f2983976bca549f1860357aa7e593
 claims:
   - id: "020.1"
     statement: "The viewer draws one courtyard at a time: the current parent's
