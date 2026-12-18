@@ -31,6 +31,8 @@ import {
   EDGE_COLOR,
   EDGE_END,
   EDGE_KIND,
+  EDGE_PICK_HEIGHT,
+  EDGE_PICK_WIDTH,
   EDGE_THICKNESS,
   EDGE_WIDTH_BASE,
   EDGE_WIDTH_PER_WEIGHT,
@@ -210,23 +212,32 @@ function markDrawn(object: THREE.Object3D, id: string, role?: SignRole): void {
   object.userData = role === undefined ? { id } : { id, role };
 }
 
-function disposeSign(object: THREE.Object3D, seen: Set<THREE.Texture>): void {
+function disposeMaterial(material: THREE.Material, seen: Set<THREE.Texture>): void {
+  if (
+    (material instanceof THREE.MeshBasicMaterial || material instanceof THREE.SpriteMaterial) &&
+    material.map
+  ) {
+    disposeMap(material.map, seen);
+  }
+  material.dispose();
+}
+
+function disposeDrawn(object: THREE.Object3D, seen: Set<THREE.Texture>): void {
   const role = readDrawnMark(object).role;
   if (role === SIGN_ROLE.ROOF && object instanceof THREE.Sprite) {
-    disposeMap(object.material.map, seen);
-    object.material.dispose();
+    disposeMaterial(object.material, seen);
     return;
   }
-  if (role === SIGN_ROLE.WALL && object instanceof THREE.Mesh && object.material instanceof THREE.MeshBasicMaterial) {
-    disposeMap(object.material.map, seen);
-    object.material.dispose();
-    object.geometry.dispose();
-  }
+  if (!(object instanceof THREE.Mesh)) return;
+  object.geometry.dispose();
+  const materials = Array.isArray(object.material) ? object.material : [object.material];
+  for (const material of materials) disposeMaterial(material, seen);
 }
 
 /**
- * Removes courtyard meshes from the scene and frees their sign textures.
+ * Removes courtyard meshes from the scene and frees their geometry, materials, and sign textures.
  * Lights stay. A texture shared by wall plaques and the roof sprite is disposed once.
+ * The shared sprite geometry stays.
  *
  * @param scene - Street scene whose drawn courtyard should be dropped.
  */
@@ -235,7 +246,7 @@ export function removeDrawnMeshes(scene: THREE.Scene): void {
   for (let index = scene.children.length - 1; index >= 0; index -= 1) {
     const child = scene.children[index];
     if (!child || child instanceof THREE.Light) continue;
-    disposeSign(child, seen);
+    disposeDrawn(child, seen);
     scene.remove(child);
   }
 }
@@ -343,7 +354,14 @@ function addFootprint(scene: THREE.Scene, foot: FootprintMesh): THREE.Mesh {
   return mesh;
 }
 
-function addEdgeSegment(scene: THREE.Scene, start: XzPoint, end: XzPoint, width: number, color: number): void {
+function addEdgeSegment(
+  scene: THREE.Scene,
+  edgeId: string,
+  start: XzPoint,
+  end: XzPoint,
+  width: number,
+  color: number,
+): void {
   const dx = end.x - start.x;
   const dz = end.z - start.z;
   const length = Math.hypot(dx, dz);
@@ -353,32 +371,49 @@ function addEdgeSegment(scene: THREE.Scene, start: XzPoint, end: XzPoint, width:
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set((start.x + end.x) / 2, EDGE_THICKNESS / 2, (start.z + end.z) / 2);
   mesh.rotation.y = Math.atan2(dx, dz);
+  markDrawn(mesh, edgeId);
   scene.add(mesh);
+  const pick = new THREE.Mesh(
+    new THREE.BoxGeometry(EDGE_PICK_WIDTH, EDGE_PICK_HEIGHT, length),
+    new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+  );
+  pick.position.copy(mesh.position);
+  pick.rotation.copy(mesh.rotation);
+  pick.visible = true;
+  markDrawn(pick, edgeId);
+  scene.add(pick);
 }
 
-function addEdge(scene: THREE.Scene, edge: EdgeMesh): void {
+/**
+ * Draws one dependency line and a wider invisible pick box for each segment.
+ *
+ * @param scene - Street scene that receives the meshes.
+ * @param edge - Polyline, weight, and id for the line.
+ */
+export function addEdge(scene: THREE.Scene, edge: EdgeMesh): void {
   const width = EDGE_WIDTH_BASE + edge.weight * EDGE_WIDTH_PER_WEIGHT;
   const color = edge.kind === EDGE_KIND.PORTAL ? EDGE_COLOR.PORTAL : EDGE_COLOR.ROAD;
   for (let index = 1; index < edge.points.length; index += 1) {
     const start = edge.points[index - 1];
     const end = edge.points[index];
     if (!start || !end) continue;
-    addEdgeSegment(scene, start, end, width, color);
+    addEdgeSegment(scene, edge.id, start, end, width, color);
   }
 }
 
 /**
- * Id of a world node the pointer picked or the detail panel is showing, or null when none applies.
+ * Id of a world node or edge the pointer picked, or null when none applies.
+ * An edge id is not a node: selection hides the panel, and the block cannot be entered.
  */
-export type PickedNodeId = string | null;
+export type PickedWorldId = string | null;
 
 /**
- * Returns the node id of the first visible ray hit.
+ * Returns the node or edge id of the first visible ray hit.
  *
  * @param intersections - Hits from the street raycaster, nearest first.
- * @returns The node id, or null when no visible hit carries a string id.
+ * @returns The node or edge id, or null when no visible hit carries a string id.
  */
-export function hitId(intersections: readonly THREE.Intersection[]): PickedNodeId {
+export function hitId(intersections: readonly THREE.Intersection[]): PickedWorldId {
   for (const hit of intersections) {
     if (!hit.object.visible) continue;
     const id = readDrawnMark(hit.object).id;
@@ -492,7 +527,7 @@ function start(world: World): void {
   const { renderer, scene, camera } = createStreetStage(shell.canvas);
 
   let parentId = city.id;
-  let selectedId: PickedNodeId = null;
+  let selectedId: PickedWorldId = null;
   let walkable = walkableCellKeys(world, parentId);
   let overhead = START_OVERHEAD;
   let easing = false;
@@ -569,13 +604,13 @@ function start(world: World): void {
     }
   }
 
-  function centerHit(): PickedNodeId {
+  function centerHit(): PickedWorldId {
     pointer.set(0, 0);
     raycaster.setFromCamera(pointer, camera);
     return hitId(raycaster.intersectObjects(scene.children, false));
   }
 
-  function selectId(id: PickedNodeId): void {
+  function selectId(id: PickedWorldId): void {
     selectedId = id;
     renderPanel();
   }
@@ -600,7 +635,7 @@ function start(world: World): void {
     requestAnimationFrame(frame);
   }
 
-  function enterHit(id: PickedNodeId): void {
+  function enterHit(id: PickedWorldId): void {
     const next = enterTarget(world, parentId, id);
     if (!next) return;
     const spot = southRimStart(world, next);

@@ -43,6 +43,10 @@ export const EDGE_WIDTH_BASE = 0.35;
 export const EDGE_WIDTH_PER_WEIGHT = 0.2;
 /** Vertical thickness of a dependency-edge segment. */
 export const EDGE_THICKNESS = 0.12;
+/** Width of the invisible box used to aim at a thin road, in world units. */
+export const EDGE_PICK_WIDTH = 1;
+/** Height of the invisible road pick box. Shorter than `EDGE_THICKNESS`. */
+export const EDGE_PICK_HEIGHT = 0.06;
 /** Screen size of the aim plus, in CSS pixels. */
 export const AIM_MARK_PX = 14;
 /** Gap between the aim plus and its name, in CSS pixels. */

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
-import { hitId, removeDrawnMeshes, setSignVisibility } from "./main.js";
-import { SIGN_ROLE } from "./types.js";
+import { addEdge, hitId, removeDrawnMeshes, setSignVisibility } from "./main.js";
+import { CELL_SIZE, EDGE_KIND, EDGE_PICK_HEIGHT, EDGE_PICK_WIDTH, EDGE_THICKNESS, SIGN_ROLE } from "./types.js";
 
 function intersection(object: THREE.Object3D): THREE.Intersection {
   return { object } as THREE.Intersection;
@@ -22,6 +22,17 @@ describe("hitId", () => {
     hidden.visible = false;
     hidden.userData = { id: "roof" };
     expect(hitId([intersection(hidden)])).toBeNull();
+  });
+
+  it("returns an edge id from a visible pick and keeps a nearer block ahead of the road", () => {
+    const road = new THREE.Mesh();
+    road.visible = true;
+    road.userData = { id: "e-in" };
+    const block = new THREE.Mesh();
+    block.visible = true;
+    block.userData = { id: "core" };
+    expect(hitId([intersection(block), intersection(road)])).toBe("core");
+    expect(hitId([intersection(road)])).toBe("e-in");
   });
 });
 
@@ -70,6 +81,16 @@ describe("removeDrawnMeshes", () => {
     sprite.userData = { id: "core", role: SIGN_ROLE.ROOF };
     const spriteGeometryDispose = vi.spyOn(sprite.geometry, "dispose");
     scene.add(sprite);
+    const drawnGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const drawnMaterial = new THREE.MeshStandardMaterial();
+    const drawnGeometryDispose = vi.spyOn(drawnGeometry, "dispose");
+    const drawnMaterialDispose = vi.spyOn(drawnMaterial, "dispose");
+    scene.add(new THREE.Mesh(drawnGeometry, drawnMaterial));
+    const pickGeometry = new THREE.BoxGeometry(1, 0.06, 1);
+    const pickMaterial = new THREE.MeshBasicMaterial();
+    const pickGeometryDispose = vi.spyOn(pickGeometry, "dispose");
+    const pickMaterialDispose = vi.spyOn(pickMaterial, "dispose");
+    scene.add(new THREE.Mesh(pickGeometry, pickMaterial));
 
     removeDrawnMeshes(scene);
 
@@ -78,6 +99,64 @@ describe("removeDrawnMeshes", () => {
     expect(wallGeometryDisposes.every((spy) => spy.mock.calls.length === 1)).toBe(true);
     expect(spriteMaterialDispose).toHaveBeenCalledTimes(1);
     expect(spriteGeometryDispose).not.toHaveBeenCalled();
+    expect(drawnGeometryDispose).toHaveBeenCalledTimes(1);
+    expect(drawnMaterialDispose).toHaveBeenCalledTimes(1);
+    expect(pickGeometryDispose).toHaveBeenCalledTimes(1);
+    expect(pickMaterialDispose).toHaveBeenCalledTimes(1);
     expect(scene.children).toEqual([light]);
+  });
+});
+
+describe("addEdge", () => {
+  it("marks the slab and a shorter undrawn pick box with the edge id", () => {
+    const scene = new THREE.Scene();
+    addEdge(scene, {
+      id: "e-in",
+      kind: EDGE_KIND.ROAD,
+      from: "other",
+      to: "core",
+      weight: 1,
+      points: [
+        { x: 0, z: 0 },
+        { x: 0, z: 4 },
+      ],
+    });
+    const meshes = scene.children.filter((child): child is THREE.Mesh => child instanceof THREE.Mesh);
+    expect(meshes).toHaveLength(2);
+    expect(meshes.every((mesh) => mesh.userData.id === "e-in")).toBe(true);
+    const pick = meshes.find((mesh) => mesh.material instanceof THREE.MeshBasicMaterial);
+    const drawn = meshes.find((mesh) => mesh.material instanceof THREE.MeshStandardMaterial);
+    if (!pick || !drawn || !(pick.material instanceof THREE.MeshBasicMaterial)) throw new Error("missing edge meshes");
+    expect(pick.visible).toBe(true);
+    expect(pick.material.colorWrite).toBe(false);
+    expect(pick.material.depthWrite).toBe(false);
+    const pickGeo = pick.geometry;
+    const drawnGeo = drawn.geometry;
+    if (!(pickGeo instanceof THREE.BoxGeometry) || !(drawnGeo instanceof THREE.BoxGeometry)) throw new Error("missing box");
+    expect(pickGeo.parameters.width).toBe(EDGE_PICK_WIDTH);
+    expect(pickGeo.parameters.height).toBe(EDGE_PICK_HEIGHT);
+    expect(EDGE_PICK_HEIGHT).toBeGreaterThan(0);
+    expect(EDGE_PICK_HEIGHT).toBeLessThan(EDGE_THICKNESS);
+    expect(pickGeo.parameters.height).toBeLessThan(drawnGeo.parameters.height);
+    expect(pick.position.y).toBe(drawn.position.y);
+    expect(pick.position.y + pickGeo.parameters.height / 2).toBeLessThan(drawn.position.y + drawnGeo.parameters.height / 2);
+    expect(EDGE_PICK_WIDTH).toBeGreaterThan(drawnGeo.parameters.width);
+    expect(EDGE_PICK_WIDTH).toBeLessThan(CELL_SIZE);
+  });
+
+  it("adds nothing for a zero-length segment", () => {
+    const scene = new THREE.Scene();
+    addEdge(scene, {
+      id: "e-zero",
+      kind: EDGE_KIND.ROAD,
+      from: "a",
+      to: "b",
+      weight: 1,
+      points: [
+        { x: 1, z: 1 },
+        { x: 1, z: 1 },
+      ],
+    });
+    expect(scene.children).toHaveLength(0);
   });
 });
