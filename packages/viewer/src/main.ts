@@ -21,6 +21,8 @@ import {
 } from "./scene.js";
 import {
   ACTION_KEY,
+  AIM_LABEL_GAP_PX,
+  AIM_MARK_PX,
   AMBIENT_INTENSITY,
   BACKGROUND_COLOR,
   CAMERA_FAR,
@@ -76,6 +78,9 @@ function mustElement<T extends Element>(selector: string, ctor: new () => T): T 
 }
 
 function readViewerShell(): ViewerShell {
+  const aim = mustElement(VIEW_ELEMENT.AIM, HTMLElement);
+  aim.style.setProperty("--aim-mark-px", `${AIM_MARK_PX}px`);
+  aim.style.setProperty("--aim-label-offset-px", `${AIM_MARK_PX / 2 + AIM_LABEL_GAP_PX}px`);
   return {
     canvas: mustElement(VIEW_ELEMENT.CANVAS, HTMLCanvasElement),
     panel: mustElement(VIEW_ELEMENT.PANEL, HTMLElement),
@@ -85,6 +90,8 @@ function readViewerShell(): ViewerShell {
     panelDepends: mustElement(VIEW_ELEMENT.PANEL_DEPENDS, HTMLUListElement),
     panelUsed: mustElement(VIEW_ELEMENT.PANEL_USED, HTMLUListElement),
     crumb: mustElement(VIEW_ELEMENT.BREADCRUMB, HTMLElement),
+    aim,
+    aimLabel: mustElement(VIEW_ELEMENT.AIM_LABEL, HTMLElement),
   };
 }
 

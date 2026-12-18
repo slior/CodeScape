@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { addEdge, hitId, removeDrawnMeshes, setSignVisibility } from "./main.js";
@@ -105,6 +106,17 @@ describe("removeDrawnMeshes", () => {
     expect(pickMaterialDispose).toHaveBeenCalledTimes(1);
     expect(scene.children).toEqual([light]);
   });
+});
+
+it("ships a screen-space aim mark that does not take pointer events", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  expect(html).toContain('id="aim" hidden');
+  expect(html).toContain('id="aim-mark"');
+  expect(html).toContain('id="aim-label"');
+  expect(html).toContain("cursor: none");
+  expect(html).toContain("pointer-events: none");
+  expect(html).toContain("can-enter");
+  expect(html).toContain("label-below");
 });
 
 describe("addEdge", () => {

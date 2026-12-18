@@ -6,18 +6,31 @@
     <title>Code city</title>
     <style>
       html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 14px/1.4 sans-serif; }
-      #view { display: block; width: 100vw; height: 100vh; }
-      #panel { position: fixed; top: 0; right: 0; width: 280px; max-height: 100vh; overflow: auto; background: rgba(0,0,0,0.78); padding: 12px 16px; box-sizing: border-box; }
+      #view { display: block; width: 100vw; height: 100vh; cursor: none; }
+      #panel { position: fixed; top: 0; right: 0; width: 280px; max-height: 100vh; overflow: auto; background: rgba(0,0,0,0.78); padding: 12px 16px; box-sizing: border-box; z-index: 2; }
       #breadcrumb { position: fixed; top: 8px; left: 8px; display: flex; gap: 6px; z-index: 2; }
       #breadcrumb button { background: #222; color: #eee; border: 1px solid #555; padding: 4px 8px; cursor: pointer; }
       #version-message { position: fixed; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; padding: 24px; background: #111; z-index: 3; }
-      #version-message[hidden], #panel[hidden] { display: none !important; }
+      #version-message[hidden], #panel[hidden], #aim[hidden] { display: none !important; }
+      #aim { position: fixed; left: 0; top: 0; z-index: 1; width: 0; height: 0; pointer-events: none; }
+      #aim-mark { position: absolute; left: 0; top: 0; width: var(--aim-mark-px); height: var(--aim-mark-px); transform: translate(-50%, -50%); }
+      #aim-mark::before, #aim-mark::after { content: ""; position: absolute; background: #eee; }
+      #aim-mark::before { left: calc(50% - 1px); top: 0; width: 2px; height: 100%; }
+      #aim-mark::after { left: 0; top: calc(50% - 1px); width: 100%; height: 2px; }
+      #aim.can-enter #aim-mark { border-radius: 50%; box-shadow: 0 0 0 2px #eee; }
+      #aim-label { position: absolute; left: 0; margin: 0; transform: translate(-50%, -100%); top: calc(-1 * var(--aim-label-offset-px)); padding: 2px 6px; color: #eee; background: rgba(0, 0, 0, 0.78); white-space: nowrap; }
+      #aim-label:empty { display: none; }
+      #aim.label-below #aim-label { transform: translate(-50%, 0); top: var(--aim-label-offset-px); }
     </style>
   </head>
   <body>
     <p id="version-message" hidden></p>
     <nav id="breadcrumb"></nav>
     <canvas id="view"></canvas>
+    <div id="aim" hidden>
+      <p id="aim-label"></p>
+      <div id="aim-mark"></div>
+    </div>
     <aside id="panel" hidden>
       <h2 id="panel-name"></h2>
       <p>Kind: <span id="panel-kind"></span></p>

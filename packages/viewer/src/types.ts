@@ -123,6 +123,8 @@ export const VIEW_ELEMENT = {
   PANEL_DEPENDS: "#panel-depends",
   PANEL_USED: "#panel-used",
   BREADCRUMB: "#breadcrumb",
+  AIM: "#aim",
+  AIM_LABEL: "#aim-label",
 } as const;
 
 /** Keyboard keys that move the camera along the street. */
@@ -269,6 +271,8 @@ export interface ViewerShell {
   panelDepends: HTMLUListElement;
   panelUsed: HTMLUListElement;
   crumb: HTMLElement;
+  aim: HTMLElement;
+  aimLabel: HTMLElement;
 }
 
 /** Three.js objects that render one street view. */
