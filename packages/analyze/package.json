@@ -10,7 +10,7 @@
     }
   },
   "bin": {
-    "sw3d": "./dist/bin.js"
+    "codescape": "./dist/bin.js"
   },
   "dependencies": {
     "@sw3d/model": "*",

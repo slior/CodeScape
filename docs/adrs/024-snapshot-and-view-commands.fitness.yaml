@@ -1,10 +1,10 @@
 adr: "024"
-decisionHash: sha256:7eae2cba751d983a2df24ca90a1d1a55544cb6cecfc60e81dfb509f394224f53
+decisionHash: sha256:0441e464b3cbd66cc820a314f1cc9c88e6717160b48e949715215ebf8a024848
 checksHash: sha256:aa2421446261522197c9e4723febed7752142933b5d058495d07523ecb3fc9d1
 claims:
   - id: "024.1"
-    statement: The sw3d commands are snapshot and view, and any other command prints
-      usage and returns 1.
+    statement: The codescape commands are snapshot and view, and any other command
+      prints usage and returns 1.
     kind: cli
     status: automated
     spec: true

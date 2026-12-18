@@ -11,8 +11,13 @@ Install dependencies, then build. The analyze build also builds the viewer, whic
 ```bash
 npm install
 npx nx build analyze
-node packages/analyze/dist/bin.js snapshot ~/dev/dialectic --out /tmp/sw3d-dialectic
-node packages/analyze/dist/bin.js view /tmp/sw3d-dialectic
+```
+
+The command is `codescape`. Install it once with the steps in [Installing the command](#installing-the-command), then:
+
+```bash
+codescape snapshot ~/dev/dialectic --out /tmp/sw3d-dialectic
+codescape view /tmp/sw3d-dialectic
 ```
 
 `view` prints a URL such as `http://127.0.0.1:54610/` and serves until you stop it with Ctrl-C. Open that URL in a browser.
@@ -22,8 +27,8 @@ node packages/analyze/dist/bin.js view /tmp/sw3d-dialectic
 `snapshot` accepts `--config <file>`, repeated `--ignore <glob>`, and `--open`. `--open` starts the viewer on the new snapshot, so you can skip the separate `view` command.
 
 ```
-sw3d snapshot <folder> --out <dir> [--config <file>] [--ignore <glob>]... [--open]
-sw3d view <dir>
+codescape snapshot <folder> --out <dir> [--config <file>] [--ignore <glob>]... [--open]
+codescape view <dir>
 ```
 
 ### Controls
@@ -41,3 +46,17 @@ Click the view to capture the mouse. Move the mouse to look. Click again to sele
 | Breadcrumb | Jump straight to that ancestor |
 
 You can only enter a district or building in the current courtyard. Boxes and portals stay put. Walking stays on the courtyard floor. Look, walking, and scrolling pause while the camera eases between courtyards. Look and walking also pause in the top-down view.
+
+## Installing the command
+
+`@sw3d/analyze` publishes an npm bin named `codescape`. It runs `packages/analyze/dist/bin.js`, which starts with `#!/usr/bin/env node`. npm writes the platform shim: a symlink on macOS and Linux, and `codescape.cmd` on Windows.
+
+From the repository root, after `npx nx build analyze`:
+
+```bash
+npm link -w @sw3d/analyze
+```
+
+Run that once for this clone and this Node version. A later analyze build overwrites `dist/bin.js`, and the linked `codescape` command uses that file.
+
+Link again when you change the bin entry, switch Node versions, move or reclone the repository, or after `npm unlink`. The global npm bin directory has to be on `PATH`. nvm, Homebrew, and the Node.js installers add it.

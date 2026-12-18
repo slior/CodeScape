@@ -20,7 +20,7 @@ The repo is six packages.
 - packages/parser-typescript (@sw3d/parser-typescript): the first language plugin. Turns text it is given into a code graph. Does not read the filesystem.
 - packages/compose (@sw3d/compose): code graph to the city tree and directed edges. Pure.
 - packages/layout (@sw3d/layout): poses, streets, road polylines, portal placement. Pure.
-- packages/analyze (@sw3d/analyze): the sw3d command. The only package that reads or writes the filesystem. Walks a folder, runs the pipeline, publishes the snapshot, serves it.
+- packages/analyze (@sw3d/analyze): the codescape command. The only package that reads or writes the filesystem. Walks a folder, runs the pipeline, publishes the snapshot, serves it.
 - packages/viewer (@sw3d/viewer): static browser page. Reads world.json only. Never imports a parser.
 
 Dependency rules:

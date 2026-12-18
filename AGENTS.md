@@ -12,7 +12,7 @@ Requires Node.js 18 or newer. The repo is an npm workspace (`packages/*`) orches
 | `packages/parser-typescript` | `@sw3d/parser-typescript` | Turns `.ts` / `.tsx` text into a code graph. Does not read the filesystem. |
 | `packages/compose` | `@sw3d/compose` | Turns a code graph and workspace packages into a `CityStructure` (containment tree, roads, portals). Pure. |
 | `packages/layout` | `@sw3d/layout` | Places that city: courtyard packing, portal markers, road polylines, and world poses. Pure. |
-| `packages/analyze` | `@sw3d/analyze` | The `sw3d` command. Walks a folder, runs the pipeline, publishes a snapshot, and serves it. |
+| `packages/analyze` | `@sw3d/analyze` | The `codescape` command. Walks a folder, runs the pipeline, publishes a snapshot, and serves it. |
 | `packages/viewer` | `@sw3d/viewer` | Vite + Three.js page. Fetches `./world.json` and draws one courtyard at a time. |
 
 `analyze` is the only package that touches the filesystem. `snapshot` calls the parser, then `compose`, then `layout`, writes `world.json`, and copies `packages/viewer/dist` into `--out`.
@@ -68,7 +68,7 @@ Shared root config: `tsconfig.base.json`, `jest.preset.cjs`, `eslint.config.mjs`
 - `src/fatal.ts` — `SnapshotFatal`.
 - `fixtures/` — sample projects used by the analyze tests.
 
-The npm bin is `sw3d` → `dist/bin.js`. Usage is in `README.md`.
+The npm bin is `codescape` → `dist/bin.js`. Usage is in `README.md`.
 
 ### `packages/viewer`
 
@@ -126,7 +126,7 @@ Root scripts in `package.json`:
 | `docs/model-design.md` | `@sw3d/model`: graph, city, and world types, id functions, and `serializeWorld`. |
 | `docs/compose-design.md` | `@sw3d/compose`: how a code graph becomes a `CityStructure`, including `EmptySourceError`. |
 | `docs/layout-design.md` | `@sw3d/layout`: packing, portal placement, road routing, and the `World` that `layout` returns. |
-| `docs/analyze-design.md` | `@sw3d/analyze`: CLI, config, ignore rules, workspace loading, the source walk, snapshot publish, and `sw3d view`. |
+| `docs/analyze-design.md` | `@sw3d/analyze`: CLI, config, ignore rules, workspace loading, the source walk, snapshot publish, and `codescape view`. |
 | `docs/viewer-design.md` | `@sw3d/viewer`: the Vite page, courtyard scene, walk math, and Three.js frame loop. |
 
 

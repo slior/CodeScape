@@ -115,9 +115,9 @@ export const analyzeModulePlacement: Check = (query) => {
     "view.ts": ["view"],
     "fatal.ts": ["SnapshotFatal"],
   });
-  const bin = query.configValue(ANALYZE_PACKAGE_JSON, "/bin/sw3d");
+  const bin = query.configValue(ANALYZE_PACKAGE_JSON, "/bin/codescape");
   if (bin !== "./dist/bin.js") {
-    violations.push({ message: `${ANALYZE_PACKAGE_JSON} bin sw3d is ${String(bin)}, expected ./dist/bin.js`, file: ANALYZE_PACKAGE_JSON });
+    violations.push({ message: `${ANALYZE_PACKAGE_JSON} bin codescape is ${String(bin)}, expected ./dist/bin.js`, file: ANALYZE_PACKAGE_JSON });
   }
   if (query.callsIn(query.modules(ANALYZE_BIN), "main").length === 0) {
     violations.push({ message: `${ANALYZE_BIN} does not call main`, file: ANALYZE_BIN });

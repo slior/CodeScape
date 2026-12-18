@@ -39,7 +39,7 @@ A fatal error prints the message and returns exit code 1. It does not create or 
 - The viewer build is missing: SnapshotFatal("viewer build is missing; run nx build viewer").
 - Staging validation fails, or publish cannot find a free transaction id.
 
-`view` exits non-zero when the directory lacks `index.html` or `world.json`, and it does not modify that directory. The command itself is [024 - Expose snapshot and view as the sw3d commands](024-snapshot-and-view-commands.md).
+`view` exits non-zero when the directory lacks `index.html` or `world.json`, and it does not modify that directory. The command itself is [024 - Expose snapshot and view as the codescape commands](024-snapshot-and-view-commands.md).
 
 ## Consequences
 

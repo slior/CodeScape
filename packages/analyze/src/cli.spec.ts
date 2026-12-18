@@ -60,8 +60,8 @@ describe("main", () => {
       const { code, printed } = await runMain(argv);
       expect({ argv, code }).toEqual({ argv, code: 1 });
       expect(printed).toHaveLength(1);
-      expect(printed[0]).toMatch(/^usage: sw3d snapshot <folder> --out <dir>/);
-      expect(printed[0]).toContain("sw3d view <dir>");
+      expect(printed[0]).toMatch(/^usage: codescape snapshot <folder> --out <dir>/);
+      expect(printed[0]).toContain("codescape view <dir>");
     }
     expect(await runMain(["snapshot"])).toEqual({ code: 1, printed: ["snapshot requires exactly one folder"] });
     expect(await runMain(["view"])).toEqual({ code: 1, printed: ["view requires exactly one directory"] });
@@ -133,11 +133,11 @@ describe("main", () => {
     expect(await main(["nope"])).toBe(1);
   });
 
-  it("declares the sw3d bin", () => {
+  it("declares the codescape bin", () => {
     const pkg = JSON.parse(readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8")) as {
-      bin: { sw3d: string };
+      bin: { codescape: string };
     };
-    expect(pkg.bin.sw3d).toBe("./dist/bin.js");
+    expect(pkg.bin.codescape).toBe("./dist/bin.js");
   });
 
   it("maps the package entry at dist", () => {

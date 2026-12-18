@@ -6,7 +6,7 @@ Guidance for Claude Code in this repository. `AGENTS.md` is the canonical source
 
 ## What this repo is
 
-sw3d turns a TypeScript source folder into a walkable 3D "code city" in the browser. Pipeline: `parser-typescript` → `compose` → `layout` → `world.json` (via `@sw3d/model`) → `viewer` (Vite + Three.js). `analyze` is the `sw3d` CLI (`snapshot`, `view`) and the only package that touches the filesystem. User guide: `README.md`.
+sw3d turns a TypeScript source folder into a walkable 3D "code city" in the browser. Pipeline: `parser-typescript` → `compose` → `layout` → `world.json` (via `@sw3d/model`) → `viewer` (Vite + Three.js). `analyze` is the `codescape` CLI (`snapshot`, `view`) and the only package that touches the filesystem. User guide: `README.md`.
 
 A second project lives beside the pipeline: `tools/adr-fitness/`, a portable engine that checks the code against the architecture decision records in `docs/adrs/`.
 
@@ -27,7 +27,7 @@ Try the app end to end:
 
 ```bash
 npx nx build analyze          # also builds the viewer
-node packages/analyze/dist/bin.js snapshot <folder> --out /tmp/sw3d-out --open
+codescape snapshot <folder> --out /tmp/sw3d-out --open
 ```
 
 `--out` must be outside the analyzed folder.

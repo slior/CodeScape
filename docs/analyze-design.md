@@ -1,6 +1,6 @@
 # Analyze
 
-`@sw3d/analyze` is the `sw3d` command. `src/bin.ts` is the process entry: it calls `main` and exits with that code. `src/index.ts` is the library entry. It re-exports `snapshot`, `view`, workspace loading, the source walk, ignore matching, and `publishSnapshot`. The Nx build runs `tsc` and publishes `dist/bin.js` and `dist/index.js`. The build and test targets depend on `viewer:build`.
+`@sw3d/analyze` is the `codescape` command. `src/bin.ts` is the process entry: it calls `main` and exits with that code. `src/index.ts` is the library entry. It re-exports `snapshot`, `view`, workspace loading, the source walk, ignore matching, and `publishSnapshot`. The Nx build runs `tsc` and publishes `dist/bin.js` and `dist/index.js`. The build and test targets depend on `viewer:build`.
 
 The source splits into these modules:
 
@@ -35,7 +35,7 @@ flowchart LR
   configFile["sw3d.config.json"]
   worldFile["world.json"]
 
-  nodeHost -->|"runs sw3d"| analyze
+  nodeHost -->|"runs codescape"| analyze
   analyze -->|"reads options, writes the world"| model
   analyze -->|"parses TypeScript"| parser
   analyze -->|"calls compose"| compose
@@ -65,7 +65,7 @@ The light blue rectangle is `@sw3d/analyze`. Parallelograms are third-party libr
 
 ### Incoming
 
-**Node.** Runs `sw3d` from `dist/bin.js`. No other workspace package imports `@sw3d/analyze`.
+**Node.** Runs `codescape` from `dist/bin.js`. No other workspace package imports `@sw3d/analyze`.
 
 `sw3d.config.json`**.** Optional. `loadConfig` reads `--config` when it is set, otherwise `<folder>/sw3d.config.json` when that file exists. A missing default file leaves the config null.
 
@@ -247,7 +247,7 @@ sequenceDiagram
   participant Walk as walk
   participant Publish as publish
 
-  Operator->>Bin: sw3d snapshot
+  Operator->>Bin: codescape snapshot
   Bin->>Cli: main
   Cli->>Snapshot: snapshot
   Snapshot->>Config: loadConfig
@@ -274,12 +274,12 @@ sequenceDiagram
   participant Snapshot as snapshot
   participant View as view
 
-  alt sw3d view
-    Operator->>Bin: sw3d view
+  alt codescape view
+    Operator->>Bin: codescape view
     Bin->>Cli: main
     Cli->>View: view
   else snapshot --open
-    Operator->>Bin: sw3d snapshot
+    Operator->>Bin: codescape snapshot
     Bin->>Cli: main
     Cli->>Snapshot: snapshot
     Snapshot-->>Cli: SnapshotResult

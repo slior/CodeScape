@@ -1,6 +1,6 @@
 adr: "025"
-decisionHash: sha256:8d45e39cd8b259ab02020f5333c51cd60d1275e4633499ee053e62c1825c205c
-checksHash: sha256:4fbb519945f09c10b13392c35573cd25a8a5ade357a33d078261bcafc7427288
+decisionHash: sha256:ce59bb1e14ea7fd213fac32201f20f3a81547abc1925c5a3f3c242f1997b91d2
+checksHash: sha256:dd50a50e1be386e9ffb337ee0092521c5cebf0509e76211ef7b6130ede951ba8
 claims:
   - id: "025.1"
     statement: "For each of model, parser-typescript, compose, layout, analyze:
@@ -73,5 +73,5 @@ claims:
     kind: structure
     status: none
     reason: Not automated yet. Test files are scanned for claim tags but are not
-      exposed to check functions, and jest.preset.cjs, which would set testMatch,
-      is not in the repo model.
+      exposed to check functions, and jest.preset.cjs, which would set
+      testMatch, is not in the repo model.

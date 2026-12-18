@@ -66,7 +66,7 @@ export async function main(argv: readonly string[]): Promise<number> {
       return 0;
     }
     console.error(
-      "usage: sw3d snapshot <folder> --out <dir> [--config <file>] [--ignore <glob>]... [--open]\n       sw3d view <dir>",
+      "usage: codescape snapshot <folder> --out <dir> [--config <file>] [--ignore <glob>]... [--open]\n       codescape view <dir>",
     );
     return 1;
   } catch (error) {

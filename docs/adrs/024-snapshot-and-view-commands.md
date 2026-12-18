@@ -1,4 +1,4 @@
-# 024 - Expose snapshot and view as the sw3d commands
+# 024 - Expose snapshot and view as the codescape commands
 
 ## Status
 
@@ -12,14 +12,14 @@ Depends on:
 
 ## Context
 
-sw3d is how a person turns a TypeScript folder into a snapshot and then walks it. The snapshot is static files in `--out`. Serving that directory belongs on the same binary, because analyze is the only package that reads the source folder and writes the snapshot.
+codescape is how a person turns a TypeScript folder into a snapshot and then walks it. The snapshot is static files in `--out`. Serving that directory belongs on the same binary, because analyze is the only package that reads the source folder and writes the snapshot.
 
 ## Decision
 
 Usage:
 
-- `sw3d snapshot <folder> --out <dir> [--config <file>] [--ignore <glob>]... [--open]`
-- `sw3d view <dir>`
+- `codescape snapshot <folder> --out <dir> [--config <file>] [--ignore <glob>]... [--open]`
+- `codescape view <dir>`
 
 `bin.ts` is the shebang entry. It calls `main(process.argv.slice(2))` and `process.exit` with that code. A thrown error is printed and the process exits 1. `cli.ts` has no shebang and does not call `process.exit`, so tests can import `main`.
 

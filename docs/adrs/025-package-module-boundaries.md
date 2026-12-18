@@ -20,7 +20,7 @@ Depends on:
 - [020 - Draw one courtyard at a time](020-one-courtyard-viewer.md)
 - [021 - Build the viewer with Vite and Three.js](021-vite-and-three.md)
 - [023 - Publish a snapshot by staging and rollback](023-snapshot-publish.md)
-- [024 - Expose snapshot and view as the sw3d commands](024-snapshot-and-view-commands.md)
+- [024 - Expose snapshot and view as the codescape commands](024-snapshot-and-view-commands.md)
 
 ## Context
 
@@ -62,15 +62,15 @@ Tests are `*.spec.ts` beside the source.
 `@sw3d/analyze`:
 
 - `src/index.ts` — re-exports the package entry and defines nothing.
-- `src/bin.ts` — process entry. Calls `main` and exits. [024 - Expose snapshot and view as the sw3d commands](024-snapshot-and-view-commands.md).
-- `src/cli.ts` — parses `snapshot` and `view`. [024 - Expose snapshot and view as the sw3d commands](024-snapshot-and-view-commands.md).
-- `src/snapshot.ts` — walks, builds the world, publishes. [024 - Expose snapshot and view as the sw3d commands](024-snapshot-and-view-commands.md) and [023 - Publish a snapshot by staging and rollback](023-snapshot-publish.md).
+- `src/bin.ts` — process entry. Calls `main` and exits. [024 - Expose snapshot and view as the codescape commands](024-snapshot-and-view-commands.md).
+- `src/cli.ts` — parses `snapshot` and `view`. [024 - Expose snapshot and view as the codescape commands](024-snapshot-and-view-commands.md).
+- `src/snapshot.ts` — walks, builds the world, publishes. [024 - Expose snapshot and view as the codescape commands](024-snapshot-and-view-commands.md) and [023 - Publish a snapshot by staging and rollback](023-snapshot-publish.md).
 - `src/config.ts` — reads `sw3d.config.json`. [009 - Ignore files with gitignore rules](009-gitignore-discovery.md).
 - `src/ignore.ts` — merges patterns and tests paths. [009 - Ignore files with gitignore rules](009-gitignore-discovery.md).
 - `src/workspaces.ts` — npm workspaces to `WorkspacePackage` values. [008 - Take districts from npm workspaces](008-workspace-districts.md).
 - `src/walk.ts` — `.ts` and `.tsx` files. [009 - Ignore files with gitignore rules](009-gitignore-discovery.md).
 - `src/publish.ts` — moves `world.json`, `index.html`, and assets into `--out`. [023 - Publish a snapshot by staging and rollback](023-snapshot-publish.md).
-- `src/view.ts` — serves the snapshot on localhost. [024 - Expose snapshot and view as the sw3d commands](024-snapshot-and-view-commands.md).
+- `src/view.ts` — serves the snapshot on localhost. [024 - Expose snapshot and view as the codescape commands](024-snapshot-and-view-commands.md).
 - `src/fatal.ts` — `SnapshotFatal`. [019 - Keep warnings on the document and stop before a fatal error](019-warnings-and-fatal-errors.md).
 
 `@sw3d/viewer`:

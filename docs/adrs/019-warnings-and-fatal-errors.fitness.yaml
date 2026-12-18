@@ -1,5 +1,5 @@
 adr: "019"
-decisionHash: sha256:dc8da68879bdc623ece3ff00925ea6baf84dd29c09423e7c6f75578a7f97454a
+decisionHash: sha256:4bd2fc245d450fa3966232436fd4375fdf32ca5e0b05a55aedb90d6959a8d77d
 claims:
   - id: "019.1"
     statement: A Warning is path and message, and CodeGraph, CityStructure, and
@@ -10,13 +10,13 @@ claims:
   - id: "019.2"
     statement: An unreadable file, a syntax error, an unresolved workspace or
       relative specifier, and a symlink outside the root each add a warning, and
-      sw3d snapshot still writes the city and returns 0.
+      codescape snapshot still writes the city and returns 0.
     kind: cli
     status: automated
     spec: true
   - id: "019.3"
-    statement: When sw3d snapshot hits a SnapshotFatal, main prints the message,
-      returns 1, and does not create or modify the output directory.
+    statement: When codescape snapshot hits a SnapshotFatal, main prints the
+      message, returns 1, and does not create or modify the output directory.
     kind: cli
     status: automated
     spec: true
