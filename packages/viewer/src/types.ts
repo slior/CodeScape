@@ -194,6 +194,14 @@ export interface Keys extends MoveKeys {
   shift: boolean;
 }
 
+/** Tooltip text and whether the aim can be entered. */
+export interface AimCue {
+  /** Name under the mark, or null when the aim has nothing to show. */
+  label: string | null;
+  /** True when the aim is a district or building in the current courtyard. */
+  enterable: boolean;
+}
+
 /** DOM nodes the street view reads and updates. */
 export interface ViewerShell {
   canvas: HTMLCanvasElement;

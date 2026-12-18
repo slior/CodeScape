@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Edge, Node, Pose, World } from "@sw3d/model";
 import {
+  aimCue,
   assertWorldVersion,
   breadcrumb,
   clampToWalkable,
@@ -187,5 +188,65 @@ describe("startLoadedWorld", () => {
     const started: unknown[] = [];
     startLoadedWorld({ version: WORLD_VERSION }, (world) => started.push(world), () => {});
     expect(started).toEqual([{ version: WORLD_VERSION }]);
+  });
+});
+
+describe("aimCue", () => {
+  it("names each block and withholds entry for a box, a portal, and a nested building", () => {
+    const city = world();
+    expect(aimCue(city, "city", "core")).toEqual({ label: "dialectic-core", enterable: true });
+    expect(aimCue(city, "city", "other")).toEqual({ label: "cli", enterable: true });
+    expect(aimCue(city, "core", "agents")).toEqual({ label: "agents", enterable: true });
+    expect(aimCue(city, "city", "agents")).toEqual({ label: "agents", enterable: false });
+    expect(aimCue(city, "agents", "box")).toEqual({ label: "Prompt", enterable: false });
+    expect(aimCue(city, "city", "portal")).toEqual({ label: "lodash", enterable: false });
+  });
+
+  it("uses a portal or district name when packageName is absent, and drops a blank name", () => {
+    const barePortal = world();
+    const portal = barePortal.nodes.find((node) => node.id === "portal");
+    if (!portal) throw new Error("missing portal");
+    delete portal.packageName;
+    expect(aimCue(barePortal, "city", "portal")).toEqual({ label: "lodash", enterable: false });
+
+    const blankPackage = world();
+    const packaged = blankPackage.nodes.find((node) => node.id === "portal");
+    if (!packaged) throw new Error("missing portal");
+    packaged.packageName = "  ";
+    expect(aimCue(blankPackage, "city", "portal")).toEqual({ label: null, enterable: false });
+
+    const blankName = world();
+    const box = blankName.nodes.find((node) => node.id === "box");
+    if (!box) throw new Error("missing box");
+    box.name = "  ";
+    expect(aimCue(blankName, "agents", "box")).toEqual({ label: null, enterable: false });
+  });
+
+  it("names a road from both ends and drops a missing id, a missing end, or a blank end", () => {
+    const city = world();
+    expect(aimCue(city, "city", "e-in")).toEqual({ label: "cli → dialectic-core", enterable: false });
+    expect(aimCue(city, "city", "e-out")).toEqual({ label: "dialectic-core → lodash", enterable: false });
+    expect(aimCue(city, "city", null)).toEqual({ label: null, enterable: false });
+    expect(aimCue(city, "city", "missing")).toEqual({ label: null, enterable: false });
+
+    const broken = world();
+    broken.edges.push(
+      edge({ id: "e-miss-from", parentId: "city", from: "missing", to: "core", weight: 1 }),
+      edge({ id: "e-miss-to", parentId: "city", from: "core", to: "missing", weight: 1 }),
+    );
+    expect(aimCue(broken, "city", "e-miss-from")).toEqual({ label: null, enterable: false });
+    expect(aimCue(broken, "city", "e-miss-to")).toEqual({ label: null, enterable: false });
+
+    const blankFrom = world();
+    const district = blankFrom.nodes.find((node) => node.id === "core");
+    if (!district) throw new Error("missing core");
+    district.packageName = " ";
+    expect(aimCue(blankFrom, "city", "e-out")).toEqual({ label: null, enterable: false });
+
+    const blankTo = world();
+    const portalEnd = blankTo.nodes.find((node) => node.id === "portal");
+    if (!portalEnd) throw new Error("missing portal");
+    portalEnd.packageName = " ";
+    expect(aimCue(blankTo, "city", "e-out")).toEqual({ label: null, enterable: false });
   });
 });

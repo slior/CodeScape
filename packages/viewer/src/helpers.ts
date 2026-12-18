@@ -1,4 +1,4 @@
-import type { Edge, World } from "@sw3d/model";
+import type { Edge, Node, World } from "@sw3d/model";
 import {
   CELL_CENTER_OFFSET,
   CELL_KEY_SEPARATOR,
@@ -6,6 +6,7 @@ import {
   MOVE_KEY,
   NODE_KIND,
   WORLD_VERSION,
+  type AimCue,
   type MoveKeys,
   type XyzPoint,
   type XzPoint,
@@ -45,6 +46,42 @@ export function enterTarget(world: World, parentId: string, hitId: string | null
   if (node.parentId !== parentId) return null;
   if (node.kind === NODE_KIND.DISTRICT || node.kind === NODE_KIND.BUILDING) return hitId;
   return null;
+}
+
+function aimNodeName(node: Node): string | null {
+  const rawName =
+    node.kind === NODE_KIND.DISTRICT || node.kind === NODE_KIND.PORTAL
+      ? node.packageName !== undefined
+        ? node.packageName
+        : node.name
+      : node.name;
+  const trimmed = rawName.trim();
+  return trimmed === "" ? null : trimmed;
+}
+
+/**
+ * Names the block or dependency under the aim, and whether that block can be entered.
+ *
+ * @param world - Loaded world.
+ * @param parentId - Courtyard the camera is in.
+ * @param hitId - Node or edge id from the aim ray, or null on a miss.
+ * @returns The tooltip and the enterable flag. An edge is never enterable.
+ */
+export function aimCue(world: World, parentId: string, hitId: string | null): AimCue {
+  if (hitId === null) return { label: null, enterable: false };
+  const node = world.nodes.find((item) => item.id === hitId);
+  if (node) {
+    return { label: aimNodeName(node), enterable: enterTarget(world, parentId, hitId) !== null };
+  }
+  const found = world.edges.find((item) => item.id === hitId);
+  if (!found) return { label: null, enterable: false };
+  const fromNode = world.nodes.find((item) => item.id === found.from);
+  const toNode = world.nodes.find((item) => item.id === found.to);
+  if (!fromNode || !toNode) return { label: null, enterable: false };
+  const fromName = aimNodeName(fromNode);
+  const toName = aimNodeName(toNode);
+  if (fromName === null || toName === null) return { label: null, enterable: false };
+  return { label: `${fromName} → ${toName}`, enterable: false };
 }
 
 function parseCellKey(key: string): CellCorner | null {
