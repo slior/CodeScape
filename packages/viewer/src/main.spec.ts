@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
-import { addEdge, hitId, removeDrawnMeshes, setSignVisibility } from "./main.js";
+import { addEdge, hitId, removeDrawnMeshes, requestPointerLock, setSignVisibility } from "./main.js";
 import { CELL_SIZE, EDGE_KIND, EDGE_PICK_HEIGHT, EDGE_PICK_WIDTH, EDGE_THICKNESS, SIGN_ROLE } from "./types.js";
 
 function intersection(object: THREE.Object3D): THREE.Intersection {
@@ -117,6 +117,22 @@ it("ships a screen-space aim mark that does not take pointer events", () => {
   expect(html).toContain("pointer-events: none");
   expect(html).toContain("can-enter");
   expect(html).toContain("label-below");
+});
+
+describe("requestPointerLock", () => {
+  it("swallows a rejected lock request", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown): void => {
+      unhandled.push(reason);
+    };
+    process.on("unhandledRejection", onUnhandled);
+    requestPointerLock({
+      requestPointerLock: () => Promise.reject(new Error("denied")),
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    process.off("unhandledRejection", onUnhandled);
+    expect(unhandled).toEqual([]);
+  });
 });
 
 describe("addEdge", () => {

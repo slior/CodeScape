@@ -415,6 +415,17 @@ export function addEdge(scene: THREE.Scene, edge: EdgeMesh): void {
 export type PickedWorldId = string | null;
 
 /**
+ * Asks the browser to lock the pointer to an element.
+ * A denied request leaves free aim in place.
+ *
+ * @param element - Element that can request pointer lock.
+ */
+export function requestPointerLock(element: { requestPointerLock: () => Promise<void> | void }): void {
+  const result = element.requestPointerLock();
+  if (result instanceof Promise) result.catch(() => undefined);
+}
+
+/**
  * Returns the node or edge id of the first visible ray hit.
  *
  * @param intersections - Hits from the street raycaster, nearest first.
