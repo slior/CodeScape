@@ -1,10 +1,16 @@
 import * as THREE from "three";
 import type { Edge, Node, World } from "@sw3d/model";
 import {
+  aimClientPoint,
+  aimCue,
+  aimSource,
   breadcrumb,
   enterTarget,
   incidentEdges,
+  labelBelowAim,
+  pointerLockTransition,
   resolveWalk,
+  showStepInCircle,
   startLoadedWorld,
   walkDirection,
 } from "./helpers.js";
@@ -23,6 +29,8 @@ import {
   ACTION_KEY,
   AIM_LABEL_GAP_PX,
   AIM_MARK_PX,
+  AIM_SOURCE,
+  LOCK_INTERACTION,
   AMBIENT_INTENSITY,
   BACKGROUND_COLOR,
   CAMERA_FAR,
@@ -563,6 +571,60 @@ function start(world: World): void {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2(0, 0);
   const forward = new THREE.Vector3();
+  let heldBeforeOverhead = false;
+  let pointerClient: { x: number; y: number } | null = null;
+  let overControl = false;
+
+  function canvasHoldsLock(): boolean {
+    return document.pointerLockElement === shell.canvas;
+  }
+
+  function isOverControl(target: EventTarget | null): boolean {
+    return target instanceof Element && (shell.crumb.contains(target) || shell.panel.contains(target));
+  }
+
+  function aimHit(): PickedWorldId {
+    const source = aimSource(canvasHoldsLock(), overhead, overControl);
+    if (source === AIM_SOURCE.NONE) return null;
+    const rect = shell.canvas.getBoundingClientRect();
+    if (source === AIM_SOURCE.CENTER) pointer.set(0, 0);
+    else {
+      const point = aimClientPoint(source, rect, pointerClient);
+      setPointerFromClient(pointer, rect, point.x, point.y);
+    }
+    raycaster.setFromCamera(pointer, camera);
+    return hitId(raycaster.intersectObjects(scene.children, false));
+  }
+
+  function refreshAim(): void {
+    const pointerLocked = canvasHoldsLock();
+    if (pointerLocked && !overhead) overControl = false;
+    else if (pointerClient !== null) overControl = isOverControl(document.elementFromPoint(pointerClient.x, pointerClient.y));
+    const source = aimSource(pointerLocked, overhead, overControl);
+    if (source === AIM_SOURCE.NONE) {
+      shell.aim.hidden = true;
+      shell.aim.classList.remove("can-enter", "label-below");
+      return;
+    }
+    shell.aim.hidden = false;
+    const rect = shell.canvas.getBoundingClientRect();
+    const point = aimClientPoint(source, rect, pointerClient);
+    shell.aim.style.setProperty("left", `${point.x}px`);
+    shell.aim.style.setProperty("top", `${point.y}px`);
+    const cue = aimCue(world, parentId, aimHit());
+    shell.aimLabel.textContent = cue.label ?? "";
+    shell.aim.classList.toggle("can-enter", showStepInCircle(cue.enterable, easing));
+    shell.aim.classList.toggle(
+      "label-below",
+      cue.label !== null && labelBelowAim(point.y, shell.aimLabel.offsetHeight, AIM_MARK_PX, AIM_LABEL_GAP_PX),
+    );
+  }
+
+  function storeLock(interaction: (typeof LOCK_INTERACTION)[keyof typeof LOCK_INTERACTION]): boolean {
+    const transition = pointerLockTransition(interaction, overhead, canvasHoldsLock(), { heldBeforeOverhead });
+    heldBeforeOverhead = transition.heldBeforeOverhead;
+    return transition.requestLock;
+  }
 
   function applyLook(): void {
     pitch = clampPitch(pitch);
@@ -622,12 +684,6 @@ function start(world: World): void {
     }
   }
 
-  function centerHit(): PickedWorldId {
-    pointer.set(0, 0);
-    raycaster.setFromCamera(pointer, camera);
-    return hitId(raycaster.intersectObjects(scene.children, false));
-  }
-
   function selectId(id: PickedWorldId): void {
     selectedId = id;
     renderPanel();
@@ -635,6 +691,7 @@ function start(world: World): void {
 
   function easeTo(spot: XyzPoint, nextParent: string): void {
     if (easing) return;
+    if (overhead) storeLock(LOCK_INTERACTION.LEAVE_OVERHEAD_GLIDE);
     easing = true;
     overhead = START_OVERHEAD;
     const origin = camera.position.clone();
@@ -680,15 +737,19 @@ function start(world: World): void {
     const parent = findNode(world, parentId);
     if (!parent) return;
     if (!overhead) {
+      storeLock(LOCK_INTERACTION.ENTER_OVERHEAD);
       rememberStreet(camera, yaw, pitch, saved);
       overhead = true;
       placeOverheadCamera(camera, parent);
+      document.exitPointerLock();
     } else {
+      const requestLock = storeLock(LOCK_INTERACTION.LEAVE_OVERHEAD_KEY);
       overhead = START_OVERHEAD;
       restoreStreetPosition(camera, saved);
       yaw = saved.yaw;
       pitch = saved.pitch;
       applyLook();
+      if (requestLock) requestPointerLock(shell.canvas);
     }
     setSignVisibility(scene, overhead);
   }
@@ -706,12 +767,14 @@ function start(world: World): void {
   resize();
 
   window.addEventListener("resize", resize);
-  shell.canvas.addEventListener("click", (event) => {
-    const rect = shell.canvas.getBoundingClientRect();
-    setPointerFromClient(pointer, rect, event.clientX, event.clientY);
-    raycaster.setFromCamera(pointer, camera);
-    selectId(hitId(raycaster.intersectObjects(scene.children, false)));
-    if (document.pointerLockElement !== shell.canvas) shell.canvas.requestPointerLock();
+  document.addEventListener("pointermove", (event) => {
+    pointerClient = { x: event.clientX, y: event.clientY };
+    if (document.pointerLockElement === shell.canvas && !overhead) overControl = false;
+    else overControl = isOverControl(event.target);
+  });
+  shell.canvas.addEventListener("click", () => {
+    selectId(aimHit());
+    if (storeLock(LOCK_INTERACTION.CLICK)) requestPointerLock(shell.canvas);
   });
   document.addEventListener("mousemove", (event) => {
     if (document.pointerLockElement !== shell.canvas || overhead || easing) return;
@@ -723,7 +786,9 @@ function start(world: World): void {
     if (event.repeat) return;
     assignMovementKey(keys, event.key, true);
     if (matchesLetter(event.key, ACTION_KEY.OVERHEAD)) toggleOverhead();
-    if (event.key === ACTION_KEY.ENTER) enterHit(centerHit());
+    if (event.key === ACTION_KEY.ENTER && !easing && aimSource(canvasHoldsLock(), overhead, overControl) !== AIM_SOURCE.NONE) {
+      enterHit(aimHit());
+    }
     if (event.key === ACTION_KEY.LEAVE) leaveCourtyard();
   });
   window.addEventListener("keyup", (event) => {
@@ -734,8 +799,9 @@ function start(world: World): void {
     (event) => {
       event.preventDefault();
       if (easing) return;
-      if (event.deltaY < 0) enterHit(centerHit());
-      else if (event.deltaY > 0) leaveCourtyard();
+      if (event.deltaY < 0) {
+        if (aimSource(canvasHoldsLock(), overhead, overControl) !== AIM_SOURCE.NONE) enterHit(aimHit());
+      } else if (event.deltaY > 0) leaveCourtyard();
     },
     { passive: false },
   );
@@ -745,6 +811,7 @@ function start(world: World): void {
     if (!overhead && !easing && isMoving(keys)) {
       stepStreetMotion(camera, keys, walkable, forward, dt);
     }
+    refreshAim();
     renderer.render(scene, camera);
   });
 }
