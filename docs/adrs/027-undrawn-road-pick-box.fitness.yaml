@@ -1,0 +1,21 @@
+adr: "027"
+decisionHash: sha256:f2bf166fba1b7ea24911a68ab3ff168619e7042368291b28c283b92bc6eb8cb2
+claims:
+  - id: "027.1"
+    statement: Each non-zero road segment stores the edge id on the drawn slab and
+      on a pick box that stays visible and writes neither color nor depth.
+    kind: output
+    status: automated
+    spec: true
+  - id: "027.2"
+    statement: hitId returns an edge id from a visible pick, and a nearer block wins
+      over that road.
+    kind: output
+    status: automated
+    spec: true
+  - id: "027.3"
+    statement: The pick box height is greater than zero and strictly less than the
+      drawn slab thickness, so its top sits below the slab top.
+    kind: output
+    status: automated
+    spec: true

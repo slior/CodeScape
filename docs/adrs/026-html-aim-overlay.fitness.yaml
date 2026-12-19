@@ -1,0 +1,16 @@
+adr: "026"
+decisionHash: sha256:1d70e7281d7b15fddf7af3eae545b41ecba0b8bc5335782deaf4734176d437da
+claims:
+  - id: "026.1"
+    statement: index.html contains the aim mark and label, and the aim overlay does
+      not take pointer events.
+    kind: structure
+    status: automated
+    spec: true
+  - id: "026.2"
+    statement: The aim mark is not a Three.js object in the scene and is not
+      parented to the camera.
+    kind: judgment
+    status: llm
+    reason: No test starts the page, and the repo model does not record scene
+      parenting.

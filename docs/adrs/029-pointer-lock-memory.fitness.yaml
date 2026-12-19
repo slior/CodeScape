@@ -1,0 +1,29 @@
+adr: "029"
+decisionHash: sha256:c8db4eb797b45d84928b1fb6ccde69e45935d36f1fc7364dcdf44640746681ff
+claims:
+  - id: "029.1"
+    statement: Entering the top-down view stores whether pointer lock was held and
+      does not request lock. Leaving with V requests lock only when it was held.
+      A glide requests nothing and clears the memory.
+    kind: output
+    status: automated
+    spec: true
+  - id: "029.2"
+    statement: A click requests pointer lock only on the street when the canvas does
+      not already hold lock.
+    kind: output
+    status: automated
+    spec: true
+  - id: "029.3"
+    statement: A denied pointer-lock request is caught and does not become an
+      unhandled rejection.
+    kind: output
+    status: automated
+    spec: true
+  - id: "029.4"
+    statement: Entering the top-down view exits pointer lock only after the prior
+      lock state is stored, and the page requests lock only when the transition
+      says to.
+    kind: judgment
+    status: llm
+    reason: The session wiring lives in start, which Node tests do not boot.

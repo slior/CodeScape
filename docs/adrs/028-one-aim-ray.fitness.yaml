@@ -1,0 +1,21 @@
+adr: "028"
+decisionHash: sha256:d6023de242e664cc35cf7fd543372aadbe4775029103fe6d305775b08a362046
+claims:
+  - id: "028.1"
+    statement: The aim is the view center only while the pointer is locked on the
+      street, follows the pointer while free or overhead, and is empty over the
+      breadcrumb or the panel.
+    kind: output
+    status: automated
+    spec: true
+  - id: "028.2"
+    statement: An edge id is not enterable.
+    kind: output
+    status: automated
+    spec: true
+  - id: "028.3"
+    statement: Click, Enter, and scroll-up use the same aim ray as the mark, and an
+      edge id hides the panel.
+    kind: judgment
+    status: llm
+    reason: The session wiring lives in start, which Node tests do not boot.

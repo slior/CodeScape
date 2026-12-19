@@ -237,7 +237,7 @@ describe("aimCue", () => {
     expect(aimCue(blankName, "agents", "box")).toEqual({ label: null, enterable: false });
   });
 
-  it("names a road from both ends and drops a missing id, a missing end, or a blank end", () => {
+  it("[028.2] names a road from both ends and drops a missing id, a missing end, or a blank end", () => {
     const city = world();
     expect(aimCue(city, "city", "e-in")).toEqual({ label: "cli → dialectic-core", enterable: false });
     expect(aimCue(city, "city", "e-out")).toEqual({ label: "dialectic-core → lodash", enterable: false });
@@ -267,7 +267,7 @@ describe("aimCue", () => {
 });
 
 describe("aimSource", () => {
-  it("uses the view center only while locked on the street, and no aim over a control", () => {
+  it("[028.1] uses the view center only while locked on the street, and no aim over a control", () => {
     expect(aimSource(true, false, false)).toBe(AIM_SOURCE.CENTER);
     expect(aimSource(false, false, false)).toBe(AIM_SOURCE.POINTER);
     expect(aimSource(false, true, false)).toBe(AIM_SOURCE.POINTER);
@@ -281,7 +281,7 @@ describe("pointerLockTransition", () => {
   const empty = { heldBeforeOverhead: false };
   const held = { heldBeforeOverhead: true };
 
-  it("remembers lock when overhead begins, restores it only on V, and drops it on a glide", () => {
+  it("[029.1] remembers lock when overhead begins, restores it only on V, and drops it on a glide", () => {
     expect(pointerLockTransition(LOCK_INTERACTION.ENTER_OVERHEAD, false, true, empty)).toEqual({
       requestLock: false,
       heldBeforeOverhead: true,
@@ -304,7 +304,7 @@ describe("pointerLockTransition", () => {
     });
   });
 
-  it("requests lock on a free street click and never on an overhead click", () => {
+  it("[029.2] requests lock on a free street click and never on an overhead click", () => {
     expect(pointerLockTransition(LOCK_INTERACTION.CLICK, false, false, empty)).toEqual({
       requestLock: true,
       heldBeforeOverhead: false,

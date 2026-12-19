@@ -25,7 +25,7 @@ describe("hitId", () => {
     expect(hitId([intersection(hidden)])).toBeNull();
   });
 
-  it("returns an edge id from a visible pick and keeps a nearer block ahead of the road", () => {
+  it("[027.2] returns an edge id from a visible pick and keeps a nearer block ahead of the road", () => {
     const road = new THREE.Mesh();
     road.visible = true;
     road.userData = { id: "e-in" };
@@ -108,7 +108,7 @@ describe("removeDrawnMeshes", () => {
   });
 });
 
-it("ships a screen-space aim mark that does not take pointer events", () => {
+it("[026.1] ships a screen-space aim mark that does not take pointer events", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   expect(html).toContain('id="aim" hidden');
   expect(html).toContain('id="aim-mark"');
@@ -120,7 +120,7 @@ it("ships a screen-space aim mark that does not take pointer events", () => {
 });
 
 describe("requestPointerLock", () => {
-  it("swallows a rejected lock request", async () => {
+  it("[029.3] swallows a rejected lock request", async () => {
     const unhandled: unknown[] = [];
     const onUnhandled = (reason: unknown): void => {
       unhandled.push(reason);
@@ -136,7 +136,7 @@ describe("requestPointerLock", () => {
 });
 
 describe("addEdge", () => {
-  it("marks the slab and a shorter undrawn pick box with the edge id", () => {
+  it("[027.1] [027.3] marks the slab and a shorter undrawn pick box with the edge id", () => {
     const scene = new THREE.Scene();
     addEdge(scene, {
       id: "e-in",
