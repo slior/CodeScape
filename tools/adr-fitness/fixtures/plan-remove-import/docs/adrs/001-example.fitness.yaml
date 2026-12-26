@@ -1,9 +1,0 @@
-adr: "001"
-decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
-checksHash: sha256:ae0bfc2b3f476f3ff16bafa89a838a03585509358ca27f69beeae1a6315c41ea
-claims:
-  - id: "001.1"
-    statement: src/a.ts imports fs.
-    kind: structure
-    status: automated
-    check: fsImport

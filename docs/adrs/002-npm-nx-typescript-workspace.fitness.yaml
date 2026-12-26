@@ -1,6 +1,6 @@
 adr: "002"
-decisionHash: sha256:ca9295ff3b7e5137ac3a67e35c9fda78ab86c549311980e082b489bbd3519149
-checksHash: sha256:92588a7468608deb0dce9bb2d21f35d181608cce4f0cf7ae53741d20ccd0fe9b
+decisionHash: sha256:39c54ca935dd677090b4477237b99393ad42376b9a6f6a9c5bf354d180297f46
+checksHash: sha256:2792ff7ec1a35b15a2a1e4fc20937efc921ee68608e1548eef63f8dfa2310a5a
 claims:
   - id: "002.1"
     statement: Root `package.json` `engines.node` is a string that requires Node 18
@@ -72,5 +72,5 @@ claims:
     statement: tools/adr-fitness/project.json defines the Nx project adr-fitness
       with targets typecheck, lint, test, build, and check.
     kind: config
-    status: automated
-    check: adrFitnessToolProject
+    status: superseded
+    supersededBy: "030"

@@ -1,9 +1,0 @@
-adr: "001"
-decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
-checksHash: sha256:c858b365bb1f4bebecd3c68ce3a47d9e60651366298dd5f7768587729c3b0cf1
-claims:
-  - id: "001.1"
-    statement: Module src/added.ts is absent.
-    kind: structure
-    status: automated
-    check: addedModule

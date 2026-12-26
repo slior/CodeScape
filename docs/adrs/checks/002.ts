@@ -282,23 +282,3 @@ export const nxVersionProjectsAndTargets: Check = (query) => {
   }
   return violations;
 };
-
-const TOOL_PROJECT_JSON = "tools/adr-fitness/project.json";
-const TOOL_PROJECT = "adr-fitness";
-const TOOL_TARGETS: readonly string[] = [...STANDARD_TARGETS, "check"];
-
-export const adrFitnessToolProject: Check = (query) => {
-  const violations: Violation[] = [];
-  for (const project of query.configs(TOOL_PROJECT_JSON)) {
-    const name = isJsonObject(project.raw) ? project.raw["name"] : undefined;
-    if (name !== TOOL_PROJECT) {
-      violations.push(violation(`${project.path} names Nx project ${String(name)}, expected ${TOOL_PROJECT}`, project.path));
-    }
-    const targets = targetsOf(project);
-    for (const target of TOOL_TARGETS) {
-      if (target in targets) continue;
-      violations.push(violation(`${project.path} has no ${target} target`, project.path));
-    }
-  }
-  return violations;
-};

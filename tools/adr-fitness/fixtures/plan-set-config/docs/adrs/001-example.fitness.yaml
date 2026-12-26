@@ -1,9 +1,0 @@
-adr: "001"
-decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
-checksHash: sha256:3afe23840d8f813d9c9662dba34fe46610a71162b1b4430785ce9c82bb18fda2
-claims:
-  - id: "001.1"
-    statement: compilerOptions.strict is not true.
-    kind: structure
-    status: automated
-    check: strictTrue

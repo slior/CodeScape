@@ -144,13 +144,13 @@ After the plan's changes, some symbols will no longer be used. Check:
 
 Run this check on every plan. Do not skip it because the prose looks non-structural, and do not skip it when the plan should say `changes: none`.
 
-From the repository root, if `tools/adr-fitness/dist/bin.js` is missing, build it first with `npx nx build adr-fitness`. That build does not depend on whether the prose looks structural. If the build fails, record one HIGH issue that quotes the build output. Do not run the plan command, do not invent a JSON report, and do not run the advisory prompt.
-
-When `tools/adr-fitness/dist/bin.js` is present, run this from the repository root. `<planPath>` is the plan file path. Capture the exit code, stdout, and stderr.
+From the repository root, run this. `<planPath>` is the plan file path. Capture the exit code, stdout, and stderr.
 
 ```bash
-node tools/adr-fitness/dist/bin.js plan <planPath>
+npm run fitness:plan -- <planPath>
 ```
+
+If `node_modules/.bin/adr-fitness` is missing, run `npm install` first. If install fails, record one HIGH issue that quotes the install output. Do not run the plan command, do not invent a JSON report, and do not run the advisory prompt.
 
 On exit 0 or 1 the command prints a JSON report. On exit 2 it prints a plain-text line and no JSON. `runPlan` returns JSON only for exit 0 and 1. Exit 2 text is a single plain-text line: `invalid adr-fitness.config.json` (or `cannot read adr-fitness.config.json`) from `loadConfig`, `cannot read …` from a missing plan or from `loadProject` (adr dir, ADR markdown, or sidecar), or `buildModel`'s error.
 
@@ -175,7 +175,7 @@ Claims with `status: "pass"` are not issues.
 
 A claim with `status: "not-covered"` is not an issue by itself. Those claims go through the advisory prompt below.
 
-Read the advisory prompt from `tools/adr-fitness/dist/llm-prompt.md` after the build (postbuild copies it) or from `tools/adr-fitness/src/llm-prompt.md`. Follow that file only when stdout is the JSON report. Its inputs are:
+Read the advisory prompt from `node_modules/adr-fitness/dist/llm-prompt.md`. Follow that file only when stdout is the JSON report. Its inputs are:
 
 1. The plan markdown.
 2. The JSON report.

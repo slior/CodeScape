@@ -1,0 +1,22 @@
+adr: "030"
+decisionHash: sha256:af70a132c57c5c0a658cd1c1e52c0697d59d2fec5139650b5c93c7a699ae4cec
+checksHash: sha256:6f43a537ec33fa0c487752d5783b8eea5903079937700156c4dad9d3691e04c4
+claims:
+  - id: "030.1"
+    statement: Root package.json lists adr-fitness in devDependencies at the exact
+      version 0.1.0.
+    kind: config
+    status: automated
+    check: exactAdrFitnessDevDependency
+  - id: "030.2"
+    statement: Root scripts fitness, fitness:rehash, and fitness:plan invoke the
+      installed adr-fitness executable.
+    kind: cli
+    status: automated
+    check: fitnessScriptsInvokeInstalledCli
+  - id: "030.3"
+    statement: Root script typecheck:adrs typechecks docs/adrs/checks against the
+      installed package.
+    kind: cli
+    status: automated
+    check: typecheckAdrsUsesInstalledPackage

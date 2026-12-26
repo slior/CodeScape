@@ -1,9 +1,0 @@
-adr: "001"
-decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
-checksHash: sha256:40c4bc4ed00398cbd9fb05a4c19683d8887a913c02718b33dd2dc3d1b9caa34c
-claims:
-  - id: "001.1"
-    statement: src/a.ts exports secret.
-    kind: structure
-    status: automated
-    check: secretExport

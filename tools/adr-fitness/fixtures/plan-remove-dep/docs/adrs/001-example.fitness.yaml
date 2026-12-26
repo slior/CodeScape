@@ -1,9 +1,0 @@
-adr: "001"
-decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
-checksHash: sha256:9db69900abece38b9a5becd8bfa13cde09572dc6580abefe5ed0af687bd04b74
-claims:
-  - id: "001.1"
-    statement: left-pad is a dependency of app.
-    kind: structure
-    status: automated
-    check: leftPadPresent

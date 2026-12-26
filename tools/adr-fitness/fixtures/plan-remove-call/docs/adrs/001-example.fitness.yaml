@@ -1,9 +1,0 @@
-adr: "001"
-decisionHash: sha256:9d3fdd8ff98c1dd0e1e5545415cd26eb34d66bda97ffced5879776c95af94f6f
-checksHash: sha256:0d8ffa1c6ea071fc94d56e399752434c5e29677b92086437e7a75bd65ebae9c9
-claims:
-  - id: "001.1"
-    statement: src/a.ts calls JSON.stringify.
-    kind: structure
-    status: automated
-    check: stringifyCall

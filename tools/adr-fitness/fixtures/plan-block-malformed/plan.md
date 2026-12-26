@@ -1,5 +1,0 @@
-# Plan
-
-```adr-fitness
-addImports: [
-```

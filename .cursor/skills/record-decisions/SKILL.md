@@ -203,13 +203,13 @@ List the new ADR files in number order, each with its title and its Depends on i
 
 Add one row per new file to `docs/adrs/index.md`, in number order. The row has the linked title, the accepted date, a one-sentence decision, and links to the records it depends on. Use `none` when there is no earlier ADR.
 
-After the markdown and that index row, step 9 writes `docs/adrs/NNN-slug.fitness.yaml`. The sidecar needs at least one claim and a placeholder `decisionHash`. A plan with no checkable rule uses `status: none` and a non-empty `reason`. A plan that already states a checkable rule puts that rule in `statement`. If this same change adds the check function, set `status: automated` and `check` to that export name. If this same change tags an existing test that proves the rule, set `status: automated` and `spec: true`, and do not set `check`. If neither the check nor the tag exists yet, `status: none` with a `reason` is correct. Then run `node tools/adr-fitness/dist/bin.js rehash`. After rehash, you may run `npm run fitness`. Do not commit.
+After the markdown and that index row, step 9 writes `docs/adrs/NNN-slug.fitness.yaml`. The sidecar needs at least one claim and a placeholder `decisionHash`. A plan with no checkable rule uses `status: none` and a non-empty `reason`. A plan that already states a checkable rule puts that rule in `statement`. If this same change adds the check function, set `status: automated` and `check` to that export name. If this same change tags an existing test that proves the rule, set `status: automated` and `spec: true`, and do not set `check`. If neither the check nor the tag exists yet, `status: none` with a `reason` is correct. Then run `npm run fitness:rehash`. After rehash, you may run `npm run fitness`. Do not commit.
 
 ### 9. Write sidecar + rehash
 
 Do this after the ADR markdown and its row in `docs/adrs/index.md`. One sidecar per new ADR. The path is `docs/adrs/NNN-slug.fitness.yaml`. `NNN-slug` is the markdown file name without `.md`.
 
-Field rules are in `tools/adr-fitness/README.md`. Two README lines are stale: an automated claim does not make `check` exit 2, and rehash does not leave `checksHash` unchanged; follow this skill's `checksHash` paragraph. Required fields:
+Field rules are in the installed package README, node_modules/adr-fitness/README.md. Required fields:
 
 | Field | Meaning |
 | --- | --- |
@@ -241,10 +241,10 @@ claims:
 From the repository root, run:
 
 ```bash
-node tools/adr-fitness/dist/bin.js rehash
+npm run fitness:rehash
 ```
 
-Rehash rewrites `decisionHash` and prints nothing when it succeeds. If `tools/adr-fitness/dist/bin.js` is missing, run `npx nx build adr-fitness`, then run the rehash command again. After rehash, you may run `npm run fitness`.
+Rehash rewrites `decisionHash` and prints nothing when it succeeds. If `node_modules/.bin/adr-fitness` is missing, run `npm install`, then run the rehash command again. After rehash, you may run `npm run fitness`.
 
 Read the sidecar again. `decisionHash` must no longer be the placeholder. When this change added `docs/adrs/checks/NNN.ts`, `checksHash` must be present. Add the sidecar path to the step 8 report. Do not commit.
 

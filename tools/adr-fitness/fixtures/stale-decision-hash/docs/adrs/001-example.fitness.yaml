@@ -1,8 +1,0 @@
-adr: "001"
-decisionHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-claims:
-  - id: "001.1"
-    statement: "The engine is portable."
-    kind: structure
-    status: none
-    reason: "Not automated yet."

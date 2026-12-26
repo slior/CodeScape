@@ -1,6 +1,0 @@
-{
-  "adrDir": "docs/adrs",
-  "sources": ["**/*.ts"],
-  "configFiles": ["**/package.json", "**/tsconfig*.json"],
-  "testGlobs": ["**/*.spec.ts"]
-}
